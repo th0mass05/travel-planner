@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Plus, Download, MapPin, Clock } from "lucide-react";
 import { TripData, ItineraryDay, TripSegment, ActivityData, ItineraryItem, IconType } from "@/app/types";
-import { getDatesInRange, createGoogleCalendarLink } from "../../helpers/helpers";
+import { getDatesInRange } from "../../helpers/helpers";
 import { storage } from "../../../firebaseStore";
 import { auth } from "../../../firebase";
-import emailjs from "@emailjs/browser";
 import LinkedItemDetails from "../shared/LinkedItemDetails";
 import { categoryIcons, iconMap } from "../../styling/styling";
 import { TripAuthorInfo } from "../../helpers";
@@ -24,17 +23,15 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
   // Location Manager State
   const [showLocDialog, setShowLocDialog] = useState(false);
   const [expandedItemId, setExpandedItemId] = useState<number | null>(null);
-  // ⭐ UPDATE: Initialize with trip.segments
+
   const [tripSegments, setTripSegments] = useState<TripSegment[]>(trip.segments || []);
   const [highlightedItemId, setHighlightedItemId] = useState<number | null>(null);
-  // ⭐ NEW EFFECT: Keep segments in sync when they change in DB
+  
   useEffect(() => {
     if (trip.segments) {
       setTripSegments(trip.segments);
     }
   }, [trip.segments]);
-
-  // ... rest of the component ...
 
   useEffect(() => {
     // 1. Calculate the date range structure
@@ -106,48 +103,29 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
       // 1. Save to Storage
       await storage.set(key, { date, items: updatedItems });
 
-      // 2. ⭐ TRIGGER EMAIL NOTIFICATION (Silent)
+      // 2. Notify other trip members by email. The server picks the recipients and
+      // holds the EmailJS keys; a failure here never affects the saved activity.
       try {
-        const snap = await storage.get(`settings:${trip.id}:notifications`);
-        if (snap?.value) {
-          const settings = JSON.parse(snap.value);
-          
-          const recipients = Object.values(settings)
-            .filter((u: any) => u.enabled && u.email)
-            .map((u: any) => u.email);
-
-          if (recipients.length > 0) {
-            const calendarLink = createGoogleCalendarLink(
-              activity.activity, 
-              activity.location, 
-              activity.notes || "", 
-              date, 
-              activity.time
-            );
-
-            const templateParams = {
-              subject: `New Activity: ${activity.activity} in ${activity.location}`,
-              message: `
-                Hey! A new activity has been added to the trip.
-                
-                What: ${activity.activity}
-                When: ${date} at ${activity.time}
-                Where: ${activity.location}
-                
-                Add to Google Calendar:
-                ${calendarLink}
-              `,
-              to_email: recipients.join(","),
-            };
-
-            // PASTE YOUR KEYS HERE AGAIN
-            const SERVICE_ID = "service_b2fw42k";   // e.g. "service_x9..."
-            const TEMPLATE_ID = "template_3khbgqf"; // e.g. "template_a5..."
-            const PUBLIC_KEY = "rOp_TDdIEYOIqxNii";   // e.g. "user_123..."
-
-            await emailjs.send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY);
-            console.log("✅ Email sent silently");
-          }
+        const token = await auth.currentUser?.getIdToken();
+        if (!token) throw new Error("Not signed in");
+        const res = await fetch("/api/notify-activity", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          // Trim to the limits the API enforces so long entries still send
+          body: JSON.stringify({
+            tripId: trip.id,
+            date,
+            activity: {
+              activity: activity.activity.slice(0, 200),
+              location: (activity.location || "").slice(0, 200),
+              time: activity.time || "",
+              notes: (activity.notes || "").slice(0, 1000),
+            },
+          }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(data?.error || `Notification failed (${res.status})`);
         }
       } catch (err) {
         console.error("Failed to send email:", err);
