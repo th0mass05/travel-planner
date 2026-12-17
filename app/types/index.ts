@@ -333,6 +333,8 @@ export type HotelDialogProps = {
   onAdd: (data: HotelData) => void;
   initialData?: HotelData;
   defaultDate?: string;
+  trip?: Pick<TripData, "destination" | "country" | "segments">; // For suggesting nearby hotels and dates
+  hotels?: StoredHotel[];
 };
 
 export type PackingDialogProps = {

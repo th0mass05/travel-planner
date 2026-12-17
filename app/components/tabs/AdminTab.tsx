@@ -10,7 +10,7 @@ import {
 } from "../../components/dialogs" ; 
 import { 
   TransportData, DocumentData, StoredTransport, FlightData, HotelData, PackingData,
-  StoredFlight, StoredHotel, StoredPacking, ItineraryItem 
+  StoredFlight, StoredHotel, StoredPacking, ItineraryItem, TripData 
 } from "../../types"; 
 import { 
   deleteKey,
@@ -75,6 +75,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [tripStartDate, setTripStartDate] = useState<string>("");
+  const [trip, setTrip] = useState<TripData | undefined>();
 
   
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       if (snap?.value) {
         const trip = JSON.parse(snap.value);
         if (trip.startDate) setTripStartDate(trip.startDate);
+        setTrip(trip);
       }
     };
     fetchTripDate();
@@ -1119,6 +1121,8 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       {showHotelDialog && (
         <HotelDialog
           initialData={editingHotel || undefined}
+          trip={trip}
+          hotels={hotels}
           defaultDate={tripStartDate}
           onClose={() => { setShowHotelDialog(false); setEditingHotel(null); }}
           onAdd={(data) => { addHotel(data); setShowHotelDialog(false); }}
