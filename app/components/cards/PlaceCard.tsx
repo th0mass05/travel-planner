@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { StoredPlace, ShoppingData, PlaceType } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
+import PhotoCredit from "../shared/PhotoCredit";
 import { categoryIcons, PLACE_CATEGORIES } from "../../styling/styling";
 
 type PlaceCardProps = {
@@ -58,6 +59,10 @@ export default function PlaceCard({
           <div className="w-full h-full flex items-center justify-center text-stone-300">
             <MapPinIcon size={48} />
           </div>
+        )}
+
+        {place.imageUrl && (
+          <PhotoCredit credit={place.imageCredit} className="absolute bottom-0 right-0 rounded-tl-md bg-black/50 px-2 py-1 text-white" />
         )}
 
         {/* Optionally display the place category badge */}

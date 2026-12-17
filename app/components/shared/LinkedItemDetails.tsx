@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { ArrowSquareOutIcon, StarIcon } from "@phosphor-icons/react";
+import PhotoCredit from "./PhotoCredit";
 import { storage } from "../../../firebaseStore";
 import { StoredPlace } from "../../types";
 
@@ -58,6 +59,7 @@ export default function LinkedItemDetails({ sourceId, tripId }: { sourceId: stri
          {place.imageUrl && (
            <img src={place.imageUrl} alt={place.name} className="w-full h-48 object-cover rounded-xl shadow-sm" />
          )}
+         <PhotoCredit credit={place.imageCredit} className="-mt-1 text-stone-400" />
          {place.description && <p className="text-stone-600 text-sm leading-relaxed">{place.description}</p>}
          
          <div className="flex flex-wrap gap-2 mt-1">

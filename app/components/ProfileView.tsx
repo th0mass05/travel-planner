@@ -10,6 +10,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
+import PhotoCredit from "./shared/PhotoCredit";
 import { auth } from "../../firebase"; // Adjust path
 import { storage } from "../../firebaseStore"; // Adjust path
 import { StoredPlace, PackingData } from "../types"; // Adjust path
@@ -446,6 +447,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                   )}
                   <div className="p-5">
                     <h3 className="font-serif text-lg font-bold text-stone-900 leading-tight mb-1">{place.name}</h3>
+                    <PhotoCredit credit={place.imageCredit} className="block mb-1 text-stone-400" />
                     <p className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3 line-clamp-1">{place.address}</p>
                     <div className="flex justify-between items-center pt-3 border-t border-stone-100">
                       {place.link && (

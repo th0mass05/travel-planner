@@ -89,14 +89,14 @@ export default function CostDialog({
 
 
   return(
-  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-    <div className="bg-white rounded-xl shadow-xl w-[460px] p-6 space-y-5">
+  <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto space-y-5 text-stone-900">
       
-      <h3 className="text-xl font-serif">Add cost</h3>
+      <h3 className="text-2xl font-serif">Add cost</h3>
       {/* INTERACTIVE 5-STAR RATING */}
       {showRating && (
         <div className="mb-2">
-           <p className="font-medium mb-2">Rating</p>
+           <p className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Rating</p>
            <div className="flex gap-1">
              {[1, 2, 3, 4, 5].map((star) => {
                const currentVal = Number(rating) || 0;
@@ -126,6 +126,7 @@ export default function CostDialog({
       <label className="flex items-center gap-2 text-sm font-medium">
         <input
           type="checkbox"
+          className="accent-stone-900"
           checked={noCost}
           onChange={(e)=>setNoCost(e.target.checked)}
         />
@@ -140,19 +141,20 @@ export default function CostDialog({
         value={noCost ? "0" : cost}
         disabled={noCost}
         onChange={e => { setCost(e.target.value); setError(""); }}
-        className="w-full border-2 rounded-lg px-3 py-2 disabled:bg-gray-100"
+        className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none disabled:bg-stone-100"
       />
 
       
       {!noCost && (
             <div>
 
-        <p className="font-medium mb-2">Who paid?</p>
+        <p className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Who paid?</p>
         <div className="space-y-1">
           {members.map(uid=>(
             <label key={uid} className="flex gap-2 items-center">
               <input
                 type="checkbox"
+          className="accent-stone-900"
                 checked={selected.includes(uid)}
                 onChange={() => { toggle(uid); setError(""); }}
               />
@@ -162,7 +164,7 @@ export default function CostDialog({
         </div>
 
         <button
-          className="text-sm text-blue-600 mt-1"
+          className="mt-2 text-xs font-bold text-stone-500 hover:text-stone-900 transition-colors"
           onClick={()=>setSelected(members)}
         >
           Select all
@@ -172,15 +174,15 @@ export default function CostDialog({
       {!noCost && (
           <div>
 
-        <p className="font-medium mb-1">Split</p>
+        <p className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Split</p>
 
-        <label className="mr-3">
-          <input type="radio" checked={mode==="equal"} onChange={()=>setMode("equal")} />
+        <label className="mr-4 text-sm">
+          <input type="radio" className="accent-stone-900" checked={mode==="equal"} onChange={()=>setMode("equal")} />
           Equal
         </label>
 
-        <label>
-          <input type="radio" checked={mode==="custom"} onChange={()=>setMode("custom")} />
+        <label className="text-sm">
+          <input type="radio" className="accent-stone-900" checked={mode==="custom"} onChange={()=>setMode("custom")} />
           Custom
         </label>
       </div>)}
@@ -194,7 +196,7 @@ export default function CostDialog({
                 type="number"
                 value={custom[uid]||""}
                 onChange={e=>setCustom({...custom,[uid]:e.target.value})}
-                className="border rounded px-2 py-1 w-24"
+                className="px-3 py-2 border border-stone-300 rounded-lg bg-white focus:border-stone-900 outline-none w-28"
               />
             </div>
           ))}
@@ -207,9 +209,9 @@ export default function CostDialog({
         </div>
       )}
 
-      <div className="flex justify-end gap-2 mt-2">
-        <button onClick={onClose} className="border px-4 py-2 rounded">Cancel</button>
-        <button onClick={save} className="bg-gray-900 text-white px-4 py-2 rounded">Save</button>
+      <div className="flex gap-3 pt-4">
+        <button onClick={save} className="flex-1 px-6 py-3 bg-stone-900 text-white font-bold rounded-lg hover:bg-stone-800 transition-colors shadow-lg">Save</button>
+        <button onClick={onClose} className="px-6 py-3 border border-stone-200 text-stone-600 font-bold rounded-lg hover:bg-stone-50 transition-colors">Cancel</button>
       </div>
 
     </div>

@@ -46,7 +46,24 @@ export type PlaceType =
   | "nightlife";
 
 
+// Who to credit for a suggested photo. Uploaded photos have none.
+export type PhotoCreditData = {
+  source: "unsplash" | "website";
+  name: string;
+  link: string;
+};
+
+export type PhotoSuggestion = {
+  id: string;
+  url: string;
+  thumb: string;
+  alt: string;
+  credit: PhotoCreditData;
+  downloadLocation?: string; // Unsplash only: called when the photo is used
+};
+
 export type PlaceData = {
+  imageCredit?: PhotoCreditData | null;
   id: number;              
   name: string;
   description: string;
@@ -242,6 +259,7 @@ export type DocumentDialogProps = {
 };
 
 export type PlaceFormData = {
+  imageCredit?: PhotoCreditData | null;
   name: string;
   description: string;
   address: string;
@@ -257,6 +275,7 @@ export type PlaceFormData = {
 };
 
 export type PlaceDialogProps = {
+  tripId: number;
   onClose: () => void;
   onAdd: (data: PlaceFormData) => void;
   initialData?: PlaceFormData;

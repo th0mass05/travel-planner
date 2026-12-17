@@ -14,6 +14,7 @@ import {
   getAvailableLocations
 } from "../../helpers/helpers"; 
 import { PlusIcon } from "@phosphor-icons/react";
+import PhotoCredit from "../shared/PhotoCredit";
 import { storage } from "../../../firebaseStore";
 
 // ⭐ 1. Import Mapbox and the Google API Loader for Geocoding
@@ -464,6 +465,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
                           className="w-full h-24 object-cover rounded-md mb-2" 
                         />
                       )}
+                      <PhotoCredit credit={selectedPlace.imageCredit} className="-mt-1 mb-2 text-stone-400" />
                       <h4 className="font-serif font-bold text-stone-900 text-lg leading-tight mb-1">
                         {selectedPlace.name}
                       </h4>
@@ -536,6 +538,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
       {/* Dialogs */}
       {showAddDialog && (
         <PlaceDialog
+          tripId={tripId}
           onClose={() => setShowAddDialog(false)}
           onAdd={(data) => {
             addPlace(data);
@@ -626,12 +629,14 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
       )}
       {editingPlace && (
         <PlaceDialog
+          tripId={tripId}
           initialData={{
             name: editingPlace.name,
             description: editingPlace.description,
             address: editingPlace.address,
             rating: editingPlace.rating || "",
             imageUrl: editingPlace.imageUrl || "",
+            imageCredit: editingPlace.imageCredit || null,
             link: editingPlace.link || "",
             visited: editingPlace.visited,
             category: editingPlace.category || "visit",
