@@ -69,13 +69,13 @@ test("members get a trimmed tip with capped output and bounded history", async (
   assert.ok(f.prompts[0].includes("y".repeat(400)) && !f.prompts[0].includes("y".repeat(401)));
 });
 
-test("each user gets ten tips an hour", async () => {
+test("each user gets 50 tips an hour", async () => {
   const f = fixture();
-  for (let count = 0; count < 10; count++) assert.equal((await f.request()).status, 200);
+  for (let count = 0; count < 50; count++) assert.equal((await f.request()).status, 200);
   const limited = await f.request();
   assert.equal(limited.status, 429);
   assert.equal(limited.headers.get("retry-after"), "3600");
-  assert.equal(f.prompts.length, 10);
+  assert.equal(f.prompts.length, 50);
   f.setUser("user2");
   assert.equal((await f.request()).status, 200);
 });

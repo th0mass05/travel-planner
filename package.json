@@ -11,10 +11,10 @@
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
     "@google/generative-ai": "^0.24.1",
+    "@phosphor-icons/react": "^2.1.10",
     "@react-google-maps/api": "^2.20.8",
     "date-fns": "^4.1.0",
     "firebase": "^12.9.0",
-    "lucide-react": "^0.564.0",
     "mapbox-gl": "^3.21.0",
     "next": "16.1.6",
     "react": "19.2.3",

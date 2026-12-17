@@ -6,6 +6,8 @@ import vm from "node:vm";
 import ts from "typescript";
 
 const require = createRequire(import.meta.url);
+// Phosphor's CommonJS build cannot be loaded by Node's require, so import it instead
+const icons = await import("@phosphor-icons/react");
 function loadSource(path, mocks = {}) {
   const source = readFileSync(new URL(path, import.meta.url), "utf8");
   const code = ts.transpileModule(source, { compilerOptions: {
@@ -13,7 +15,7 @@ function loadSource(path, mocks = {}) {
   } }).outputText;
   const loaded = { exports: {} };
   vm.runInNewContext(code, { module: loaded, exports: loaded.exports,
-    require: id => Object.hasOwn(mocks, id) ? mocks[id] : require(id), console, setTimeout, clearTimeout,
+    require: id => Object.hasOwn(mocks, id) ? mocks[id] : id === "@phosphor-icons/react" ? icons : require(id), console, setTimeout, clearTimeout,
   });
   return loaded.exports;
 }

@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import Map, { Marker, Source, Layer } from "react-map-gl/mapbox";
 import { useJsApiLoader } from "@react-google-maps/api";
-import { Plane, Train, Loader2 } from "lucide-react";
+import { AirplaneIcon, CircleNotchIcon, TrainIcon } from "@phosphor-icons/react";
 import { ItineraryItem } from "../../types"; 
 import { mapLibraries } from "../../helpers/helpers";
 import { storage } from "../../../firebaseStore";
@@ -106,7 +106,7 @@ export default function TransitMinimap({ item, tripId }: { item: ItineraryItem; 
   if (!locations) return null;
 
   const isFlight = item.iconType === "flight";
-  const Icon = isFlight ? Plane : Train;
+  const Icon = isFlight ? AirplaneIcon : TrainIcon;
   const color = isFlight ? '#6366f1' : '#f43f5e'; 
 
   return (
@@ -123,7 +123,7 @@ export default function TransitMinimap({ item, tripId }: { item: ItineraryItem; 
       </div>
 
       {!coords ? (
-        <div className="flex-1 flex items-center justify-center"><Loader2 className="animate-spin text-stone-200" size={20} /></div>
+        <div className="flex-1 flex items-center justify-center"><CircleNotchIcon className="animate-spin text-stone-200" size={20} /></div>
       ) : (
         <Map
           {...viewState} // 👈 CONTROLLED VIEW: This forces the map to move

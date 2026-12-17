@@ -333,6 +333,7 @@ export type ItineraryItem = {
   createdAt?: string;
   sourceId?: string; 
   googleMapsUrl?: string;
+  leg?: "departure" | "arrival"; // Which end of a flight or transport booking this is
   transitStart?: string; 
   transitEnd?: string;
 };

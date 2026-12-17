@@ -1,4 +1,4 @@
-import { Check, Hotel, MapPin } from "lucide-react";
+import { BedIcon, CheckIcon, MapPinIcon } from "@phosphor-icons/react";
 import { StoredHotel } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
 
@@ -21,7 +21,7 @@ export default function HotelCard({
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-600">
-            <Hotel size={18} />
+            <BedIcon size={18} />
           </div>
           <h4 className="text-lg font-serif font-bold text-stone-900 leading-tight">{hotel.name}</h4>
         </div>
@@ -36,7 +36,7 @@ export default function HotelCard({
           </button>
         ) : (
           <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 flex-shrink-0">
-            <Check size={12} strokeWidth={3} /> Confirmed
+            <CheckIcon weight="bold" size={12} /> Confirmed
           </span>
         )}
       </div>
@@ -48,7 +48,7 @@ export default function HotelCard({
         rel="noopener noreferrer"
         className="flex items-start gap-2 text-stone-500 text-sm mb-5 hover:text-stone-900 transition-colors group/link w-fit"
       >
-        <MapPin size={14} className="mt-0.5 flex-shrink-0 group-hover/link:text-stone-900 transition-colors" />
+        <MapPinIcon size={14} className="mt-0.5 flex-shrink-0 group-hover/link:text-stone-900 transition-colors" />
         <span className="leading-snug group-hover/link:underline">{hotel.address}</span>
       </a>
 

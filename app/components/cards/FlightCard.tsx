@@ -1,4 +1,5 @@
-import { Check, Plane } from "lucide-react";
+import { AirplaneIcon, CheckIcon } from "@phosphor-icons/react";
+import { formatDay } from "../../helpers/tripDates";
 import { StoredFlight } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
 
@@ -20,7 +21,7 @@ export default function FlightCard({
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-600">
-            <Plane size={18} />
+            <AirplaneIcon size={18} />
           </div>
           <div>
             <h4 className="text-lg font-serif font-bold text-stone-900">{flight.airline}</h4>
@@ -38,7 +39,7 @@ export default function FlightCard({
           </button>
         ) : (
           <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-            <Check size={12} strokeWidth={3} /> Confirmed
+            <CheckIcon weight="bold" size={12} /> Confirmed
           </span>
         )}
       </div>
@@ -56,7 +57,7 @@ export default function FlightCard({
               <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1">{flight.duration}</span>
             )}
             <div className="w-full border-t border-stone-300 relative">
-              <Plane size={12} className="absolute -top-[6px] left-1/2 -ml-1.5 text-stone-300 rotate-90" />
+              <AirplaneIcon size={12} className="absolute -top-[6px] left-1/2 -ml-1.5 text-stone-300 rotate-90" />
             </div>
           </div>
 
@@ -72,7 +73,7 @@ export default function FlightCard({
             <span className="block text-xs text-stone-400 uppercase font-bold mb-0.5">Departure</span>
             <div className="font-bold text-stone-800">{flight.time}</div>
             <div className="text-xs text-stone-500">
-              {new Date(flight.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+              {formatDay(flight.date, { month: 'short', day: 'numeric' })}
             </div>
           </div>
 
@@ -81,7 +82,7 @@ export default function FlightCard({
             <div className="font-bold text-stone-800">{flight.arrivalTime || "—"}</div>
             <div className="text-xs text-stone-500">
               {flight.arrivalDate
-                ? new Date(flight.arrivalDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+                ? formatDay(flight.arrivalDate, { month: 'short', day: 'numeric' })
                 : "—"}
             </div>
           </div>

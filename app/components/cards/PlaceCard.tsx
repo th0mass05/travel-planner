@@ -1,5 +1,12 @@
 import React from "react";
-import { MapPin, Check, Star, ExternalLink, ShoppingBag, Plus } from "lucide-react";
+import {
+  ArrowSquareOutIcon,
+  CheckIcon,
+  MapPinIcon,
+  PlusIcon,
+  ShoppingBagIcon,
+  StarIcon,
+} from "@phosphor-icons/react";
 import { StoredPlace, ShoppingData, PlaceType } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
 import { categoryIcons, PLACE_CATEGORIES } from "../../styling/styling";
@@ -28,7 +35,7 @@ export default function PlaceCard({
   onDelete,
 }: PlaceCardProps) {
   // Resolve category icon and label, with sensible fallbacks
-  const CategoryIcon = categoryIcons[place.category] || MapPin;
+  const CategoryIcon = categoryIcons[place.category] || MapPinIcon;
   const categoryLabel = PLACE_CATEGORIES.find((c) => c.id === place.category)?.label || "Place";
 
   return (
@@ -49,7 +56,7 @@ export default function PlaceCard({
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-stone-300">
-            <MapPin size={48} />
+            <MapPinIcon size={48} />
           </div>
         )}
 
@@ -64,14 +71,14 @@ export default function PlaceCard({
         {/* Indicate when the place has been marked as visited */}
         {place.visited && (
           <div className="absolute top-4 right-4 bg-white/90 backdrop-blur text-stone-900 p-2 rounded-full shadow-md">
-            <Check size={16} strokeWidth={3} />
+            <CheckIcon weight="bold" size={16} />
           </div>
         )}
 
         {/* Show rating badge when rating data exists */}
         {place.rating && (
           <div className="absolute bottom-4 left-4 bg-white/90 backdrop-blur px-2 py-1 rounded-md text-xs font-bold flex items-center gap-1 shadow-sm">
-            <Star size={12} className="fill-amber-400 text-amber-400" />
+            <StarIcon size={12} className="text-amber-400" />
             {place.rating}
           </div>
         )}
@@ -86,7 +93,7 @@ export default function PlaceCard({
           {/* Link to an external website for the place when available */}
           {place.link && (
             <a href={place.link} target="_blank" rel="noreferrer" className="text-stone-300 hover:text-stone-900">
-              <ExternalLink size={16} />
+              <ArrowSquareOutIcon size={16} />
             </a>
           )}
         </div>
@@ -98,7 +105,7 @@ export default function PlaceCard({
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-400 mb-3 hover:text-rose-500 transition-colors cursor-pointer w-fit group/link"
         >
-          <MapPin size={12} />
+          <MapPinIcon size={12} />
           <span className="group-hover/link:underline">{place.address}</span>
         </a>
 
@@ -132,7 +139,7 @@ export default function PlaceCard({
                   onClick={() => onOpenShoppingList(place)}
                   className="text-stone-500 hover:text-stone-900 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-stone-50 text-xs font-bold whitespace-nowrap"
                 >
-                  <ShoppingBag size={14} />
+                  <ShoppingBagIcon size={14} />
                   List ({shoppingItems.filter((i) => i.linkedPlaces?.some((p) => p.id === place.id)).length})
                 </button>
               )}
@@ -154,7 +161,7 @@ export default function PlaceCard({
                   className="px-3 py-2 rounded-lg bg-rose-50 border border-rose-100 text-rose-600 hover:bg-rose-100 inline-flex items-center gap-1.5 whitespace-nowrap"
                   title="Add Another Date"
                 >
-                  <Plus size={12} strokeWidth={3} /> Confirm New Date
+                  <PlusIcon weight="bold" size={12} /> Confirm New Date
                 </button>
                 <button onClick={() => onUnconfirm(place)} className="px-3 py-2 rounded-lg border border-stone-200 text-stone-600 hover:bg-stone-50 hover:text-stone-900 whitespace-nowrap">
                   Unconfirm

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Camera } from "lucide-react";
+import { CameraIcon } from "@phosphor-icons/react";
 import { compressImage } from "../../helpers/helpers";
+import { tripStatus, tripYear } from "../../helpers/tripDates";
 import { TripFormData, TripDialogProps } from "../../types";
 
 export default function TripDialog({ initialData, onClose, onSubmit }: TripDialogProps) {
@@ -51,9 +52,13 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
       setError("Please fill in the destination, start date, and end date."); 
       return;
     }
+    if (formData.endDate < formData.startDate) {
+      setError("The end date can't be before the start date.");
+      return;
+    }
     
     setLoading(true);
-    await onSubmit(formData);
+    await onSubmit({ ...formData, year: tripYear(formData), status: tripStatus(formData) });
     setLoading(false);
   };
 
@@ -97,7 +102,7 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
               <input
                 type="date"
                 value={formData.startDate}
-                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                onChange={(e) => { setFormData({ ...formData, startDate: e.target.value }); setError(""); }}
                 className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none"
               />
             </div>
@@ -106,7 +111,7 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
               <input
                 type="date"
                 value={formData.endDate}
-                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                onChange={(e) => { setFormData({ ...formData, endDate: e.target.value }); setError(""); }}
                 className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none"
               />
             </div>
@@ -141,7 +146,7 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
                   <img src={formData.imageUrl} alt="Cover" className="w-full h-full object-cover" />
                 ) : (
                   <div className="text-stone-400 flex flex-col items-center">
-                    <Camera size={24} className="mb-2" />
+                    <CameraIcon size={24} className="mb-2" />
                     <span className="text-xs font-bold">Upload Cover Photo</span>
                   </div>
                 )}

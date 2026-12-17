@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileText } from "lucide-react";
+import { FileTextIcon } from "@phosphor-icons/react";
 import { DocumentData, DocumentDialogProps } from "../../types";
 
 export default function DocumentDialog({ onClose, onAdd }: DocumentDialogProps) {
@@ -81,12 +81,12 @@ export default function DocumentDialog({ onClose, onAdd }: DocumentDialogProps) 
               }`}>
                   {fileData ? (
                       <div className="text-emerald-700 font-medium flex flex-col items-center">
-                         <FileText size={32} className="mb-2" />
+                         <FileTextIcon size={32} className="mb-2" />
                          <span className="text-sm">{fileData.name}</span>
                       </div>
                   ) : (
                       <div className="text-stone-400 group-hover:text-stone-600">
-                          <FileText size={32} className="mx-auto mb-2" />
+                          <FileTextIcon size={32} className="mx-auto mb-2" />
                           <span className="text-sm font-medium">Click to upload</span>
                           <span className="block text-xs mt-1 opacity-70">Max 900KB</span>
                       </div>

@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { ChevronLeft, Heart, Package, Plus, MapPin, Trash2, ExternalLink, PackageCheck, CheckCircle, Camera } from "lucide-react";
+import {
+  ArrowSquareOutIcon,
+  CameraIcon,
+  CaretLeftIcon,
+  CheckCircleIcon,
+  HeartIcon,
+  MapPinIcon,
+  PackageIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 import { auth } from "../../firebase"; // Adjust path
 import { storage } from "../../firebaseStore"; // Adjust path
 import { StoredPlace, PackingData } from "../types"; // Adjust path
@@ -214,7 +224,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
               className="text-stone-300 hover:text-red-500 opacity-0 group-hover/item:opacity-100 transition-all cursor-pointer"
               title="Remove item"
             >
-              <Trash2 size={16} />
+              <TrashIcon size={16} />
             </button>
           </div>
         ))}
@@ -299,14 +309,14 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
               onClick={() => setSelectedTemplate(null)}
               className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition-all text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
             >
-              <ChevronLeft size={14} /> Back to Presets
+              <CaretLeftIcon size={14} /> Back to Presets
             </button>
           ) : (
             <button
               onClick={onBack}
               className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition-all text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
             >
-              <ChevronLeft size={14} /> Back to Journeys
+              <CaretLeftIcon size={14} /> Back to Journeys
             </button>
           )}
           
@@ -328,7 +338,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                   activeTab === "favorites" ? "border-rose-500 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
-                <Heart size={18} className={activeTab === "favorites" ? "fill-rose-500 text-rose-500" : ""} /> 
+                <HeartIcon size={18} className={activeTab === "favorites" ? "text-rose-500" : ""} /> 
                 Saved Places ({favorites.length})
               </button>
               <button
@@ -337,7 +347,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                   activeTab === "templates" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
-                <Package size={18} /> Packing Templates ({templates.length})
+                <PackageIcon size={18} /> Packing Templates ({templates.length})
               </button>
               <button
                 onClick={() => setActiveTab("account")}
@@ -367,14 +377,14 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                 onClick={() => setShowPackingDialog(true)}
                 className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
               >
-                <Plus size={18} /> Add Item
+                <PlusIcon weight="bold" size={18} /> Add Item
               </button>
             </div>
 
             {selectedTemplate.items.length === 0 ? (
               <div className="text-center py-12 bg-white rounded-xl border border-dashed border-stone-200">
                 <div className="w-12 h-12 bg-stone-50 rounded-full flex items-center justify-center mx-auto mb-3 text-stone-300">
-                  <PackageCheck size={24} />
+                  <PackageIcon size={24} />
                 </div>
                 <p className="text-stone-500 text-sm">This template is empty. Start adding essentials!</p>
               </div>
@@ -421,7 +431,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
           /* --- FAVORITES TAB --- */
           favorites.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-stone-200">
-              <Heart size={32} className="mx-auto mb-4 text-stone-300" />
+              <HeartIcon size={32} className="mx-auto mb-4 text-stone-300" />
               <p className="text-stone-900 font-serif text-xl mb-2">No favorites yet</p>
               <p className="text-stone-500 text-sm">Tap the heart on a place card during your trips to save it here.</p>
             </div>
@@ -432,7 +442,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                   {place.imageUrl ? (
                     <img src={place.imageUrl} alt={place.name} className="w-full h-40 object-cover" />
                   ) : (
-                    <div className="w-full h-40 bg-stone-100 flex items-center justify-center text-stone-300"><MapPin size={32} /></div>
+                    <div className="w-full h-40 bg-stone-100 flex items-center justify-center text-stone-300"><MapPinIcon size={32} /></div>
                   )}
                   <div className="p-5">
                     <h3 className="font-serif text-lg font-bold text-stone-900 leading-tight mb-1">{place.name}</h3>
@@ -440,11 +450,11 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                     <div className="flex justify-between items-center pt-3 border-t border-stone-100">
                       {place.link && (
                         <a href={place.link} target="_blank" rel="noreferrer" className="text-stone-400 hover:text-stone-900">
-                          <ExternalLink size={16} />
+                          <ArrowSquareOutIcon size={16} />
                         </a>
                       )}
                       <button onClick={() => removeFavorite(place.id)} className="text-rose-400 hover:text-rose-600 text-xs font-bold uppercase tracking-wide flex items-center gap-1 ml-auto">
-                        <Heart size={14} className="fill-current" /> Remove
+                        <HeartIcon size={14} /> Remove
                       </button>
                     </div>
                   </div>
@@ -484,7 +494,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                   
                   {/* Hover Overlay so clicking the circle directly opens the file picker */}
                   <label htmlFor="avatar-upload" className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-white">
-                    <Camera size={20} />
+                    <CameraIcon size={20} />
                   </label>
                 </div>
                 
@@ -506,7 +516,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                       htmlFor="avatar-upload"
                       className="px-4 py-2 bg-stone-100 text-stone-700 text-sm font-bold rounded-lg border border-stone-200 hover:bg-stone-200 transition-colors cursor-pointer flex items-center gap-2"
                     >
-                      <Camera size={16} /> Upload Image
+                      <CameraIcon size={16} /> Upload Image
                     </label>
 
                     {/* Quick Remove Button */}
@@ -586,7 +596,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                 onClick={() => setShowNewTemplate(true)}
                 className="px-5 py-2.5 bg-stone-900 text-white rounded-full text-sm font-bold flex items-center gap-2 hover:bg-stone-800 transition-colors shadow-sm"
               >
-                <Plus size={16} /> New Preset
+                <PlusIcon weight="bold" size={16} /> New Preset
               </button>
             </div>
 
@@ -640,7 +650,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                   className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 hover:shadow-md hover:border-stone-300 transition-all cursor-pointer group flex flex-col"
                 >
                   <div className="w-12 h-12 bg-stone-100 rounded-full flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-colors mb-4">
-                    <Package size={20} />
+                    <PackageIcon size={20} />
                   </div>
                   {/* ⭐ NEW: Name and Badge Wrapper */}
                   <div className="flex items-start gap-2 mb-1">
@@ -663,7 +673,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                       onClick={(e) => { e.stopPropagation(); setTemplateToDelete(template.id); }} 
                       className="text-stone-300 hover:text-red-500 transition-colors p-2 -mr-2"
                     >
-                      <Trash2 size={16} />
+                      <TrashIcon size={16} />
                     </button>
                   </div>
                 </div>
@@ -678,7 +688,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
         <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-center flex flex-col items-center">
             <div className="w-12 h-12 bg-rose-50 rounded-full flex items-center justify-center mb-4 text-rose-500 shadow-sm border border-rose-100">
-              <Trash2 size={24} />
+              <TrashIcon size={24} />
             </div>
             <h3 className="text-xl font-serif text-stone-900 mb-2">Delete Preset?</h3>
             <p className="text-sm text-stone-500 mb-6">
@@ -705,7 +715,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
       {/* === TOAST NOTIFICATION === */}
       {toastMsg && (
         <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-6 py-3 rounded-full shadow-2xl z-[100] flex items-center gap-2 animate-in slide-in-from-bottom-5 fade-in font-bold text-sm whitespace-nowrap">
-          <CheckCircle size={18} className="text-emerald-400" />
+          <CheckCircleIcon size={18} className="text-emerald-400" />
           {toastMsg}
         </div>
       )}

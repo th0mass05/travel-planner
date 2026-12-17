@@ -11,10 +11,7 @@ import {
   deleteKey,
 } from "../../helpers/helpers";
  
-import {
-  Plus,
-  Trash2,   
-} from "lucide-react";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { storage } from "../../../firebaseStore";
 export default function BudgetTab({ tripId }: { tripId: number }) {
   // --- TYPES ---
@@ -338,7 +335,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                 onClick={() => setShowExpenseDialog(true)}
                 className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
                 >
-                <Plus size={16} /> Add Expense
+                <PlusIcon weight="bold" size={16} /> Add Expense
                 </button>
             </div>
 
@@ -436,7 +433,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                                             className="text-stone-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                                             title="Delete manual expense"
                                         >
-                                            <Trash2 size={14} />
+                                            <TrashIcon size={14} />
                                         </button>
                                     )}
                                   </div>

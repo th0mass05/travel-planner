@@ -1,4 +1,4 @@
-import { Check, ShoppingBag } from "lucide-react";
+import { CheckIcon, ShoppingBagIcon } from "@phosphor-icons/react";
 import { StoredPlace, ShoppingData } from "../../types";
 
 export default function PlaceShoppingListDialog({
@@ -17,7 +17,7 @@ export default function PlaceShoppingListDialog({
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200">
         <div className="flex items-center gap-3 mb-4 border-b border-stone-100 pb-4">
           <div className="w-10 h-10 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
-            <ShoppingBag size={20} />
+            <ShoppingBagIcon size={20} />
           </div>
           <div>
             <h3 className="text-xl font-serif text-stone-900 leading-tight">{place.name}</h3>
@@ -35,7 +35,7 @@ export default function PlaceShoppingListDialog({
                   <span className={`font-medium ${item.bought ? "line-through text-stone-400" : "text-stone-900"}`}>
                     {item.item}
                   </span>
-                  {item.bought && <Check size={16} className="text-emerald-500" />}
+                  {item.bought && <CheckIcon weight="bold" size={16} className="text-emerald-500" />}
                 </div>
                 {item.notes && <p className="text-xs text-stone-500 mt-1">{item.notes}</p>}
               </div>

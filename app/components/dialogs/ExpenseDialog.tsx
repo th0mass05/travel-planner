@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Wallet } from "lucide-react";
+import { WalletIcon, XIcon } from "@phosphor-icons/react";
 import { auth, db } from "../../../firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { storage } from "../../../firebaseStore";
@@ -104,11 +104,11 @@ export default function ExpenseDialog({ mode, tripId, onClose, onSave }: {
         className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-6 sm:p-8 text-stone-900">
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center gap-2 text-rose-500 mb-2"><Wallet size={18} /><span className="text-xs font-bold uppercase tracking-widest">{mode === "shared" ? "Shared Budget" : "My Spending"}</span></div>
+            <div className="flex items-center gap-2 text-rose-500 mb-2"><WalletIcon size={18} /><span className="text-xs font-bold uppercase tracking-widest">{mode === "shared" ? "Shared Budget" : "My Spending"}</span></div>
             <h3 id="expense-title" className="text-2xl font-serif">Add Expense</h3>
             <p className="text-stone-500 text-sm mt-1">{mode === "shared" ? "Record a trip expense and who paid for it." : "Keep track of your personal trip spending."}</p>
           </div>
-          <button type="button" aria-label="Close expense form" onClick={onClose} disabled={saving} className="p-2 text-stone-400 hover:text-stone-900 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-50"><X size={20} /></button>
+          <button type="button" aria-label="Close expense form" onClick={onClose} disabled={saving} className="p-2 text-stone-400 hover:text-stone-900 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-50"><XIcon weight="bold" size={20} /></button>
         </div>
         <fieldset disabled={saving} className="space-y-5 disabled:opacity-60">
           <div>

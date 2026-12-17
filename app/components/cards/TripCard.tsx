@@ -1,8 +1,9 @@
 import React from "react";
-import { MapPin, Users, Trash2 } from "lucide-react";
+import { MapPinIcon, TrashIcon, UsersIcon } from "@phosphor-icons/react";
 import {TripCardProps, TripStatus } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
 import { categoryIcons } from "../../styling/styling";
+import { formatDay, tripStatus, tripYear } from "../../helpers/tripDates";
 
 export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, onAccept, onDecline }: TripCardProps) {
   // ... (keep existing statusConfig and config logic) ...
@@ -11,7 +12,7 @@ export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, o
     ongoing:  { label: "Happening Now", className: "bg-emerald-100 text-emerald-800 border-emerald-200" },
     completed:{ label: "Completed", className: "bg-stone-100 text-stone-600 border-stone-200" },
   };
-  const config = statusConfig[trip.status] || statusConfig.upcoming;
+  const config = statusConfig[tripStatus(trip)];
 
   return (
     <div
@@ -31,7 +32,7 @@ export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, o
         {/* ... keep badge logic ... */}
          <div className="absolute top-4 left-4 z-10">
           {isInvited ? (
-             <div className="bg-blue-600 text-white px-3 py-1.5 rounded-full shadow-lg text-xs font-bold uppercase tracking-wide flex items-center gap-1.5"><Users size={12} /> Invited</div>
+             <div className="bg-blue-600 text-white px-3 py-1.5 rounded-full shadow-lg text-xs font-bold uppercase tracking-wide flex items-center gap-1.5"><UsersIcon size={12} /> Invited</div>
           ) : (
              <div className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border shadow-sm backdrop-blur-md bg-white/90 ${config.className}`}>{config.label}</div>
           )}
@@ -42,17 +43,17 @@ export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, o
         {/* ... (Keep existing text content) ... */}
         <div className="flex justify-between items-start mb-1">
           <h3 className="text-2xl font-serif text-stone-900 group-hover:text-rose-900 transition-colors">{trip.destination}</h3>
-          <span className="font-serif text-stone-400 text-lg italic">{trip.year}</span>
+          <span className="font-serif text-stone-400 text-lg italic">{tripYear(trip)}</span>
         </div>
         <div className="flex items-center gap-1.5 text-stone-500 text-sm font-medium mb-3 uppercase tracking-wide">
-          <MapPin size={14} className="text-rose-400" />{trip.country}
+          <MapPinIcon size={14} className="text-rose-400" />{trip.country}
         </div>
         <p className="text-stone-600 text-sm leading-relaxed line-clamp-2 mb-4">{trip.tagline}</p>
 
         {/* Footer Actions */}
         <div className="mt-auto pt-4 border-t border-stone-100 flex items-center justify-between">
             <span className="text-xs font-medium text-stone-400">
-               {new Date(trip.startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} — {new Date(trip.endDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+               {formatDay(trip.startDate, { month: 'short', day: 'numeric' })} — {formatDay(trip.endDate, { month: 'short', day: 'numeric' })}
             </span>
 
             {isInvited ? (
@@ -72,7 +73,6 @@ export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, o
                   className="p-2 hover:bg-stone-100 rounded-full transition-colors text-stone-300 hover:text-stone-600"
                   title="Edit Trip"
                 >
-                  {/* You might need to import Pencil from lucide-react */}
                   <span className="text-xs font-bold">Edit</span> 
                 </button>
 
@@ -85,7 +85,7 @@ export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, o
                   className="p-2 hover:bg-red-50 rounded-full transition-colors group/delete"
                   title="Delete Trip"
                 >
-                  <Trash2 size={16} className="text-stone-300 group-hover/delete:text-red-500 transition-colors" />
+                  <TrashIcon size={16} className="text-stone-300 group-hover/delete:text-red-500 transition-colors" />
                 </button>
               </div>
             )}

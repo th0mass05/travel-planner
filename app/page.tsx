@@ -45,6 +45,7 @@ import {
   getAvailableLocations,
   mapLibraries
 } from "./helpers/helpers";
+import { formatDay, tripStatus, tripYear } from "./helpers/tripDates";
 import {
   iconMap,
   categoryIcons,
@@ -52,40 +53,43 @@ import {
   PLACE_CATEGORIES
 } from "./styling/styling"; 
 import {
-  Calendar,
-  MapPin,
-  Clock,
-  Plane,
-  Hotel,
-  PackageCheck,
-  Camera,
-  Sparkles,
-  Plus,
-  Check,
-  Star,
-  Utensils,
-  ChevronLeft,
-  ExternalLink,
-  Link as LinkIcon,
-  ShoppingBag,
-  Wallet,
-  Train,
-  FileText,
-  Download,
-  Trash2,
-  Bell,
-  BellOff,
-  Users,
-  CheckCircle,
-  XCircle,
-} from "lucide-react";
+  AirplaneIcon,
+  ArrowSquareOutIcon,
+  BankIcon,
+  BedIcon,
+  BellIcon,
+  BellSlashIcon,
+  CalendarIcon,
+  CameraIcon,
+  CarIcon,
+  CaretLeftIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  ClockIcon,
+  DownloadSimpleIcon,
+  FileTextIcon,
+  ForkKnifeIcon,
+  LinkIcon,
+  MapPinIcon,
+  PackageIcon,
+  PaletteIcon,
+  PlusIcon,
+  ShoppingBagIcon,
+  SparkleIcon,
+  StarIcon,
+  TicketIcon,
+  TrainIcon,
+  TrashIcon,
+  TreeIcon,
+  UsersIcon,
+  WalletIcon,
+  WineIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
 import { storage } from "../firebaseStore";
 import { exp } from "firebase/firestore/pipelines";
 import { actionAsyncStorage } from "next/dist/server/app-render/action-async-storage.external";
-import { 
-  Landmark, Car, TreePine, 
-  Ticket, Palette, Wine
-} from 'lucide-react';
+
 
 
 
@@ -289,7 +293,7 @@ export default function TravelJournal() {
             onClick={() => setCurrentView("friends")}
             className="flex items-center gap-2 px-4 py-2 bg-white text-stone-700 rounded-lg hover:bg-stone-50 text-sm font-bold uppercase tracking-wider transition-all border border-stone-200 shadow-sm"
           >
-            <Users size={16} className="text-indigo-500" /> Friends
+            <UsersIcon size={16} className="text-indigo-500" /> Friends
           </button>
         </div>
 
@@ -308,7 +312,7 @@ export default function TravelJournal() {
               />
               {nameSaveStatus === "saved" && (
                 <span className="absolute right-2 top-1.5 text-emerald-500 animate-in fade-in zoom-in">
-                  <CheckCircle size={16} />
+                  <CheckCircleIcon size={16} />
                 </span>
               )}
             </div>
@@ -437,7 +441,7 @@ function HomePage({
     if (filter === "invited") return trip.isPendingInvite;
     if (trip.isPendingInvite) return false;
     if (filter === "all") return true;
-    return trip.status === filter;
+    return tripStatus(trip) === filter;
   });
 
   const inviteCount = trips.filter(t => t.isPendingInvite).length;
@@ -482,7 +486,7 @@ function HomePage({
               onClick={openCreate}
               className="group relative inline-flex items-center gap-2 px-6 py-3 bg-stone-900 text-white rounded-full hover:bg-stone-800 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-sm font-medium tracking-wide"
             >
-              <Plus size={18} className="text-rose-200" /> 
+              <PlusIcon weight="bold" size={18} className="text-rose-200" /> 
               <span>Start New Journey</span>
             </button>
         </div>
@@ -544,7 +548,7 @@ function HomePage({
         ) : filteredTrips.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-stone-200">
             <div className="w-12 h-12 bg-stone-50 rounded-full flex items-center justify-center mx-auto mb-3 text-stone-300">
-              <MapPin size={24} />
+              <MapPinIcon size={24} />
             </div>
             <p className="text-stone-900 font-serif text-lg mb-1">No journeys found</p>
             <p className="text-stone-500 text-sm">Time to plan your next adventure.</p>
@@ -675,13 +679,13 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
 
 
   const tabs: { id: TabId; label: string; icon: any }[] = [
-    { id: "itinerary", label: "Itinerary", icon: Calendar },
-    { id: "places", label: "Places", icon: MapPin }, 
-    { id: "shopping", label: "Wishlist", icon: ShoppingBag },
-    { id: "photos", label: "Gallery", icon: Camera },
-    { id: "scrapbook", label: "Journal", icon: Sparkles },
-    { id: "admin", label: "Admin", icon: PackageCheck },
-    { id: "budget", label: "Budget", icon: Wallet },
+    { id: "itinerary", label: "Itinerary", icon: CalendarIcon },
+    { id: "places", label: "Places", icon: MapPinIcon }, 
+    { id: "shopping", label: "Wishlist", icon: ShoppingBagIcon },
+    { id: "photos", label: "Gallery", icon: CameraIcon },
+    { id: "scrapbook", label: "Journal", icon: SparkleIcon },
+    { id: "admin", label: "Admin", icon: PackageIcon },
+    { id: "budget", label: "Budget", icon: WalletIcon },
   ];
 
   return (
@@ -701,7 +705,7 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
             onClick={onBack}
             className="absolute top-6 left-6 z-20 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm hover:bg-white transition-all text-sm font-bold text-stone-800 flex items-center gap-2"
         >
-            <ChevronLeft size={16} /> All Journeys
+            <CaretLeftIcon size={16} /> All Journeys
         </button>
 
         {/* Cover Image */}
@@ -722,7 +726,7 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
                     <div className="flex items-center gap-3 mb-2 opacity-90">
                         <span className="uppercase tracking-widest text-xs font-bold">{trip.country}</span>
                         <span>•</span>
-                        <span className="font-serif italic">{trip.year}</span>
+                        <span className="font-serif italic">{tripYear(trip)}</span>
                     </div>
                     <h1 className="text-5xl md:text-7xl font-serif mb-2 tracking-tight">{trip.destination}</h1>
                     <p className="text-white/80 text-lg font-light max-w-xl">{trip.tagline}</p>
@@ -755,9 +759,9 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
 
             {/* Dates */}
             <div className="text-stone-400 text-sm font-medium whitespace-nowrap">
-                {new Date(trip.startDate).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })} 
+                {formatDay(trip.startDate, { month: 'long', day: 'numeric' })} 
                 {' — '} 
-                {new Date(trip.endDate).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}
+                {formatDay(trip.endDate, { month: 'long', day: 'numeric' })}
             </div>
         </div>
 

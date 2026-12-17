@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Plus, Download, MapPin, Clock } from "lucide-react";
+import { ClockIcon, DownloadSimpleIcon, MapPinIcon, PlusIcon } from "@phosphor-icons/react";
 import { TripData, ItineraryDay, TripSegment, ActivityData, ItineraryItem, IconType } from "@/app/types";
-import { getDatesInRange } from "../../helpers/helpers";
+import { formatDay, getDatesInRange } from "../../helpers/tripDates";
 import { storage } from "../../../firebaseStore";
 import { auth } from "../../../firebase";
 import LinkedItemDetails from "../shared/LinkedItemDetails";
@@ -279,10 +279,10 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
             <div className="h-6 w-px bg-stone-200 mx-2" />
 
             <button onClick={downloadICS} className="p-2 text-stone-400 hover:text-stone-900 transition-colors" title="Export">
-                <Download size={20} />
+                <DownloadSimpleIcon weight="bold" size={20} />
             </button>
             <button onClick={() => setShowLocDialog(true)} className="p-2 text-stone-400 hover:text-stone-900 transition-colors" title="Locations">
-                <MapPin size={20} />
+                <MapPinIcon size={20} />
             </button>
             
             {viewMode === "timeline" && (
@@ -290,7 +290,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                 onClick={() => setShowAddDialog(true)}
                 className="ml-2 px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition-all"
                 >
-                <Plus size={16} /> Add Activity
+                <PlusIcon weight="bold" size={16} /> Add Activity
                 </button>
             )}
         </div>
@@ -343,7 +343,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
               {currentLocations.map((loc) => (
                 <div key={loc.id} className={`px-6 py-3 rounded-lg flex justify-between items-center text-sm font-medium ${loc.color}`}>
                    <span>Currently in <span className="font-bold">{loc.location}</span></span>
-                   <MapPin size={16} className="opacity-50" />
+                   <MapPinIcon size={16} className="opacity-50" />
                 </div>
               ))}
             </div>
@@ -357,7 +357,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
               {currentDayData.items.length === 0 ? (
                 <div className="text-center py-24 bg-white rounded-2xl border border-dashed border-stone-200">
                   <div className="w-12 h-12 bg-stone-50 rounded-full flex items-center justify-center mx-auto mb-3">
-                     <Clock size={24} className="text-stone-300" />
+                     <ClockIcon size={24} className="text-stone-300" />
                   </div>
                   <p className="text-stone-900 font-serif text-lg">Empty Schedule</p>
                   <button onClick={() => setShowAddDialog(true)} className="mt-4 text-rose-600 font-medium hover:underline text-sm">
@@ -367,7 +367,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
               ) : (
                 <div className="relative border-l border-stone-200 ml-4 pl-8 space-y-8 py-2">
                   {currentDayData.items.map((item) => {
-                    const Icon = iconMap[item.iconType] || Clock; 
+                    const Icon = iconMap[item.iconType] || ClockIcon; 
                     const isExpanded = expandedItemId === item.id;
                     const isHighlighted = highlightedItemId === item.id;
                     return (
@@ -420,7 +420,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                                           rel="noopener noreferrer"
                                           className="text-stone-500 hover:text-rose-500 transition-colors text-sm font-medium flex items-center gap-1.5 w-fit group/loclink"
                                       >
-                                          <MapPin size={14} className="text-rose-400 flex-shrink-0 group-hover/loclink:scale-110 transition-transform" />
+                                          <MapPinIcon size={14} className="text-rose-400 flex-shrink-0 group-hover/loclink:scale-110 transition-transform" />
                                           <span className={`group-hover/loclink:underline ${isExpanded ? "" : "line-clamp-1"}`}>
                                             {item.location}
                                           </span>
@@ -517,7 +517,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                           Day {day.day}
                         </span>
                         <span className="text-xs font-bold text-stone-400 uppercase tracking-wide">
-                          {new Date(day.date).getDate()}
+                          {formatDay(day.date, { day: "numeric" })}
                         </span>
                     </div>
                     
@@ -525,7 +525,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                     <div className="flex-1 space-y-2 overflow-hidden">
                         {day.items.slice(0, 4).map(i => {
                             // ⭐ Grabs the exact icon (replaces the old colored dot logic)
-                            const CalIcon = iconMap[i.iconType] || Clock;
+                            const CalIcon = iconMap[i.iconType] || ClockIcon;
                             return (
                               <div key={i.id} className="text-xs text-stone-600 truncate flex items-center gap-1.5 px-1.5 py-1 rounded hover:bg-stone-50 transition-colors">
                                   <CalIcon size={12} className="text-stone-400 flex-shrink-0" />

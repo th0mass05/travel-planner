@@ -13,7 +13,7 @@ import {
   updateItineraryBySource,
   getAvailableLocations
 } from "../../helpers/helpers"; 
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { storage } from "../../../firebaseStore";
 
 // ⭐ 1. Import Mapbox and the Google API Loader for Geocoding
@@ -281,7 +281,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
           onClick={() => setShowAddDialog(true)}
           className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center justify-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition-all whitespace-nowrap"
         >
-          <Plus size={18} /> Add Place
+          <PlusIcon weight="bold" size={18} /> Add Place
         </button>
       </div>
 

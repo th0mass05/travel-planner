@@ -1,5 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { ChevronLeft, Search, UserPlus, Users, Check, X, MapPin, Plane, Heart, Package, CheckCircle } from "lucide-react";
+import {
+  AirplaneIcon,
+  CaretLeftIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  HeartIcon,
+  MagnifyingGlassIcon,
+  MapPinIcon,
+  PackageIcon,
+  UserPlusIcon,
+  UsersIcon,
+  XIcon,
+} from "@phosphor-icons/react";
+import { tripStatus } from "../helpers/tripDates";
 import { auth, db } from "../../firebase"; 
 import { doc, getDoc, setDoc, collection, onSnapshot, getDocs } from "firebase/firestore";
 import { storage } from "../../firebaseStore"; 
@@ -167,7 +180,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
       <div className="min-h-screen bg-[#FDFCF8] font-sans flex items-center justify-center p-6 text-center">
         <div className="max-w-md w-full bg-white border border-stone-200 rounded-3xl p-10 shadow-sm animate-in fade-in zoom-in-95">
           <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-6 text-amber-500 border border-amber-100">
-            <Users size={40} />
+            <UsersIcon size={40} />
           </div>
           <h2 className="text-3xl font-serif text-stone-900 mb-3">Claim your Username</h2>
           <p className="text-stone-500 mb-8 text-sm leading-relaxed">
@@ -185,6 +198,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
   }
 
   // --- 5. FINAL RENDER LOGIC ---
+  const currentFriendTrips = friendTrips.filter(trip => tripStatus(trip) !== "completed");
   const acceptedFriends = friends.filter(f => f.status === "accepted");
   const pendingReceived = friends.filter(f => f.status === "pending_received");
 
@@ -203,7 +217,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
             onClick={() => viewingFriend ? setViewingFriend(null) : onBack()}
             className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition-all text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
           >
-            <ChevronLeft size={14} /> {viewingFriend ? "Back to Friends" : "Home"}
+            <CaretLeftIcon size={14} /> {viewingFriend ? "Back to Friends" : "Home"}
           </button>
 
           <h1 className="text-4xl md:text-5xl font-serif text-stone-900 tracking-tight mb-2">
@@ -218,7 +232,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
                   activeTab === "list" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
-                <Users size={18} /> My Friends ({acceptedFriends.length})
+                <UsersIcon size={18} /> My Friends ({acceptedFriends.length})
               </button>
               <button
                 onClick={() => setActiveTab("search")}
@@ -226,7 +240,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
                   activeTab === "search" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
-                <Search size={18} /> Find Travelers
+                <MagnifyingGlassIcon size={18} /> Find Travelers
               </button>
             </div>
           )}
@@ -240,13 +254,13 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
             {/* Friends Profile Sections (Upcoming Trips / Favorites) */}
             <section className="space-y-8">
               <h2 className="text-2xl font-serif text-stone-900 mb-6 flex items-center gap-2 border-b border-stone-100 pb-2">
-                <Plane size={20} className="text-stone-400" /> Upcoming Journeys
+                <AirplaneIcon size={20} className="text-stone-400" /> Upcoming Journeys
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {friendTrips.length === 0 ? (
+                {currentFriendTrips.length === 0 ? (
                   <p className="text-stone-500 italic text-sm">No trips to show.</p>
                 ) : (
-                  friendTrips.map(trip => (
+                  currentFriendTrips.map(trip => (
                     <div key={trip.id} className="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm flex items-center gap-4">
                       {trip.imageUrl ? <img src={trip.imageUrl} className="w-16 h-16 rounded-xl object-cover" /> : <div className="w-16 h-16 bg-stone-100 rounded-xl" />}
                       <h4 className="font-serif font-bold text-stone-900">{trip.destination}</h4>
@@ -273,7 +287,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
               <div className="bg-white border border-stone-200 p-5 rounded-2xl shadow-sm flex justify-between items-center mt-6">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 bg-stone-100 rounded-full flex items-center justify-center border overflow-hidden">
-                    {searchResult.photoUrl ? <img src={searchResult.photoUrl} className="w-full h-full object-cover" /> : <Users className="text-stone-300" />}
+                    {searchResult.photoUrl ? <img src={searchResult.photoUrl} className="w-full h-full object-cover" /> : <UsersIcon className="text-stone-300" />}
                   </div>
                   <div>
                     <h4 className="font-serif font-bold">{searchResult.name}</h4>
@@ -305,7 +319,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
                 {acceptedFriends.map(friend => (
                   <div key={friend.uid} onClick={() => loadPublicProfile(friend)} className="bg-white border border-stone-200 p-5 rounded-2xl shadow-sm cursor-pointer flex items-center gap-4">
                     <div className="w-12 h-12 bg-stone-100 rounded-full overflow-hidden shrink-0">
-                      {friend.photoUrl ? <img src={friend.photoUrl} className="w-full h-full object-cover" /> : <Users className="text-stone-300" />}
+                      {friend.photoUrl ? <img src={friend.photoUrl} className="w-full h-full object-cover" /> : <UsersIcon className="text-stone-300" />}
                     </div>
                     <div className="min-w-0">
                       <p className="font-serif font-bold truncate">{friend.name}</p>
@@ -321,7 +335,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
 
       {toastMsg && (
         <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-6 py-3 rounded-full shadow-2xl z-[100] flex items-center gap-2 animate-in slide-in-from-bottom-5 font-bold text-sm">
-          <CheckCircle size={18} className="text-emerald-400" /> {toastMsg}
+          <CheckCircleIcon size={18} className="text-emerald-400" /> {toastMsg}
         </div>
       )}
     </div>

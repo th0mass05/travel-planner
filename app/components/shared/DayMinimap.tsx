@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import Map, { Marker, Source, Layer, MapRef } from "react-map-gl/mapbox";
 import { useJsApiLoader } from "@react-google-maps/api";
-import { Loader2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react";
 import { ItineraryDay, StoredHotel } from "../../types"; 
 import { storage } from "../../../firebaseStore"; 
 import { mapLibraries } from "../../helpers/helpers"; 
@@ -223,7 +223,7 @@ export default function DayMinimap({
             {dayData?.items?.length || 0} stops mapped
           </p>
         </div>
-        {isProcessing && <Loader2 size={14} className="text-stone-300 animate-spin" />}
+        {isProcessing && <CircleNotchIcon size={14} className="text-stone-300 animate-spin" />}
       </div>
 
       <Map

@@ -1,4 +1,4 @@
-import { Check, Train } from "lucide-react";
+import { CheckIcon, TrainIcon } from "@phosphor-icons/react";
 import { StoredTransport } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
 
@@ -20,7 +20,7 @@ export default function TransportCard({
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-600">
-            <Train size={18} />
+            <TrainIcon size={18} />
           </div>
           <div>
             <h4 className="text-lg font-serif font-bold text-stone-900">{transport.type}</h4>
@@ -42,7 +42,7 @@ export default function TransportCard({
           </button>
         ) : (
           <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-            <Check size={12} strokeWidth={3} /> Confirmed
+            <CheckIcon weight="bold" size={12} /> Confirmed
           </span>
         )}
       </div>

@@ -2,7 +2,15 @@ import React, { useEffect, useState } from "react";
 import { ShoppingData, StoredPlace } from "../../types";
 import { auth } from "../../../firebase";   // adjust path if needed
 import { ShoppingDialog, SimpleCostDialog } from "../../components/dialogs" ;
-import { ExternalLink, Plus, Trash2, ShoppingBag, MapPin, Image as ImageIcon, X } from "lucide-react";
+import {
+  ArrowSquareOutIcon,
+  ImageIcon,
+  MapPinIcon,
+  PlusIcon,
+  ShoppingBagIcon,
+  TrashIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { deleteKey } from "../../helpers/helpers"; // Adjust this path to match your folder structure
 import { storage } from "../../../firebaseStore";
 
@@ -163,7 +171,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
                            <div className="flex flex-wrap gap-1.5">
                              {item.linkedPlaces.map(place => (
                                <span key={place.id} className="text-[10px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 border border-rose-100 px-1.5 py-0.5 rounded flex items-center gap-1 w-fit">
-                                  <MapPin size={10} /> {place.name}
+                                  <MapPinIcon size={10} /> {place.name}
                                </span>
                              ))}
                            </div>
@@ -192,7 +200,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
                     )}
                     {item.link && (
                       <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-stone-300 hover:text-stone-900 transition-colors">
-                        <ExternalLink size={14} />
+                        <ArrowSquareOutIcon size={14} />
                       </a>
                     )}
                     <button 
@@ -200,7 +208,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
                       className="text-stone-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       title="Delete item"
                     >
-                      <Trash2 size={14} />
+                      <TrashIcon size={14} />
                     </button>
                  </div>
               </div>
@@ -224,7 +232,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
           onClick={() => setShowAddDialog(true)}
           className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition-all"
         >
-          <Plus size={18} />
+          <PlusIcon weight="bold" size={18} />
           Add Item
         </button>
       </div>
@@ -232,7 +240,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
       {items.length === 0 ? (
         <div className="text-center py-24 bg-white rounded-2xl border border-dashed border-stone-200">
           <div className="w-16 h-16 rounded-full bg-stone-50 flex items-center justify-center mb-4 mx-auto text-stone-300">
-            <ShoppingBag size={32} />
+            <ShoppingBagIcon size={32} />
           </div>
           <h3 className="text-xl font-serif text-stone-900 mb-2">
             Personal Wishlist
@@ -310,7 +318,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
               onClick={() => setViewingImage(null)}
               className="absolute -top-10 right-0 md:-right-10 text-white hover:text-stone-300 transition-colors"
             >
-              <X size={32} />
+              <XIcon weight="bold" size={32} />
             </button>
             <img 
               src={viewingImage} 

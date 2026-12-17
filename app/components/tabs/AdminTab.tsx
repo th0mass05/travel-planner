@@ -18,19 +18,20 @@ import {
 } from "../../helpers/helpers"; 
  
 import {
-  Plane,
-  Hotel,
-  PackageCheck,
-  Plus,
-  Train,
-  FileText, 
-  Download, 
-  Trash2,   
-  Users,
-  CheckCircle,
-  XCircle,
-  UserPlus,
-} from "lucide-react";
+  AirplaneIcon,
+  BedIcon,
+  CheckCircleIcon,
+  DownloadSimpleIcon,
+  FileTextIcon,
+  PackageIcon,
+  PlusIcon,
+  TrainIcon,
+  TrashIcon,
+  UserPlusIcon,
+  UsersIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
+import { flightEntries, hotelEntries, syncBookingEntries, transportEntries } from "../../helpers/bookingItinerary";
 import { storage } from "../../../firebaseStore";
 
 export default function AdminTab({ tripId }: { tripId: number }) {
@@ -173,53 +174,6 @@ export default function AdminTab({ tripId }: { tripId: number }) {
 
     await Promise.all(promises);
     setShowImportDialog(false);
-  };
-  const syncItineraryItem = async (
-    sourceId: string, 
-    newDate: string, 
-    updatedData: Partial<ItineraryItem>
-  ) => {
-    // 1. Get all itinerary dates for this trip
-    const prefix = `itinerary:${tripId}:date:`;
-    const result = await storage.list(prefix);
-    if (!result?.keys) return;
-
-    let existingItem: ItineraryItem | null = null;
-
-    // 2. Scan through all dates to find the old linked item
-    for (const key of result.keys) {
-      const snap = await storage.get(key);
-      if (snap?.value) {
-        const dayData = JSON.parse(snap.value);
-        const itemIndex = dayData.items.findIndex((i: any) => i.sourceId === sourceId);
-
-        if (itemIndex > -1) {
-          // Found it! Save a copy and remove it from the old date
-          existingItem = dayData.items[itemIndex];
-          dayData.items.splice(itemIndex, 1);
-          await storage.set(key, dayData); 
-          break; // Stop searching once found
-        }
-      }
-    }
-
-    // If we didn't find it, it was never confirmed to the itinerary anyway.
-    if (!existingItem) return;
-
-    // 3. Update the item and place it in the correct (possibly new) date
-    const targetKey = `itinerary:${tripId}:date:${newDate}`;
-    const targetSnap = await storage.get(targetKey);
-    const targetDay = targetSnap?.value ? JSON.parse(targetSnap.value) : { date: newDate, items: [] };
-
-    const syncedItem = {
-      ...existingItem,
-      ...updatedData // Overwrite with new name, location, time, etc.
-    };
-
-    targetDay.items.push(syncedItem);
-    targetDay.items.sort((a: any, b: any) => (a.time || "99:99").localeCompare(b.time || "99:99"));
-    
-    await storage.set(targetKey, targetDay);
   };
   const addToItinerary = async (date: string, item: Omit<ItineraryItem, 'id'>) => {
     if (!date) return;
@@ -429,12 +383,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
     };
     await storage.set(`flight:${tripId}:${newFlight.id}`, newFlight);
     if (isEditing && newFlight.status === "confirmed") {
-      await syncItineraryItem(`flight:${newFlight.id}`, newFlight.date, {
-        time: newFlight.time || "",
-        activity: `Flight: ${newFlight.airline} ${newFlight.flightNumber}`,
-        location: newFlight.departure,
-        notes: `Arriving at ${newFlight.arrival}`
-      });
+      await syncBookingEntries(tripId, flightEntries(newFlight));
     }
     setEditingFlight(null);
   };
@@ -460,12 +409,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
     };
     await storage.set(`hotel:${tripId}:${newHotel.id}`, newHotel);
     if (isEditing && newHotel.status === "confirmed") {
-      await syncItineraryItem(`hotel:${newHotel.id}`, newHotel.checkIn, {
-        time: "15:00", 
-        activity: `Check-in: ${newHotel.name}`,
-        location: newHotel.address,
-        notes: `Conf: ${newHotel.confirmationNumber || "N/A"}`
-      });
+      await syncBookingEntries(tripId, hotelEntries(newHotel));
     }
     setEditingHotel(null);
   };
@@ -491,12 +435,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
     };
     await storage.set(`transport:${tripId}:${newTransport.id}`, newTransport);
     if (isEditing && newTransport.status === "confirmed") {
-      await syncItineraryItem(`transport:${newTransport.id}`, newTransport.date || "", {
-        time: newTransport.time || "",
-        activity: `${newTransport.type} to ${newTransport.arrival}`,
-        location: newTransport.departure,
-        notes: newTransport.details || ""
-      });
+      await syncBookingEntries(tripId, transportEntries(newTransport));
     }
     setEditingTransport(null);
   };
@@ -609,7 +548,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                    className="text-stone-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                    title="Delete item"
                  >
-                   <Trash2 size={14} />
+                   <TrashIcon size={14} />
                  </button>
               </div>
            ))}
@@ -720,15 +659,15 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               : "bg-white text-stone-500 border border-stone-200 hover:border-stone-400 hover:text-stone-900"
           }`}
         >
-          <Users size={16} /> Members
+          <UsersIcon size={16} /> Members
         </button>
 
         {[
-          { id: "flights", label: "Flights", icon: Plane },
-          { id: "hotels", label: "Accommodations", icon: Hotel },
-          { id: "transport", label: "Transport", icon: Train },
-          { id: "documents", label: "Documents", icon: FileText },
-          { id: "packing", label: "Packing List", icon: PackageCheck },
+          { id: "flights", label: "Flights", icon: AirplaneIcon },
+          { id: "hotels", label: "Accommodations", icon: BedIcon },
+          { id: "transport", label: "Transport", icon: TrainIcon },
+          { id: "documents", label: "Documents", icon: FileTextIcon },
+          { id: "packing", label: "Packing List", icon: PackageIcon },
         ].map((tab) => {
           const Icon = tab.icon;
           // Cast tab.id to satisfy TypeScript if needed, or rely on loose matching
@@ -848,7 +787,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                         }}
                         className="flex items-center gap-1.5 px-3 py-1.5 bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900 rounded-full text-xs font-bold transition-colors border border-stone-200"
                       >
-                        <Users size={12} /> {friend.name}
+                        <UsersIcon size={12} /> {friend.name}
                       </button>
                     )
                   })}
@@ -861,7 +800,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               <div className={`mt-4 flex items-center gap-2 text-sm font-bold animate-in slide-in-from-top-2 ${
                 inviteStatus === "success" ? "text-emerald-600" : "text-rose-600"
               }`}>
-                {inviteStatus === "success" ? <CheckCircle size={18} /> : <XCircle size={18} />}
+                {inviteStatus === "success" ? <CheckCircleIcon size={18} /> : <XCircleIcon size={18} />}
                 {inviteMsg}
               </div>
             )}
@@ -913,7 +852,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                             onClick={() => handleSendFriendRequest(member.id)} 
                             className="p-1.5 text-indigo-500 hover:bg-indigo-50 hover:text-indigo-700 rounded-md transition-colors" 
                             >
-                            <UserPlus size={18} />
+                            <UserPlusIcon size={18} />
                             </button>
                         )
                         )}
@@ -942,7 +881,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               onClick={() => { setEditingFlight(null); setShowFlightDialog(true); }}
               className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
             >
-              <Plus size={18} /> Add Flight
+              <PlusIcon weight="bold" size={18} /> Add Flight
             </button>
           </div>
           {/* GRID LAYOUT FOR FLIGHTS */}
@@ -974,7 +913,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               onClick={() => { setEditingHotel(null); setShowHotelDialog(true); }}
               className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
             >
-              <Plus size={18} /> Add Hotel
+              <PlusIcon weight="bold" size={18} /> Add Hotel
             </button>
           </div>
           {/* GRID LAYOUT FOR HOTELS */}
@@ -1006,7 +945,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               onClick={() => { setEditingTransport(null); setShowTransportDialog(true); }}
               className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
             >
-              <Plus size={18} /> Add Transport
+              <PlusIcon weight="bold" size={18} /> Add Transport
             </button>
           </div>
           {/* GRID LAYOUT FOR TRANSPORT */}
@@ -1038,7 +977,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               onClick={() => setShowDocumentDialog(true)}
               className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
             >
-              <Plus size={18} /> Upload Doc
+              <PlusIcon weight="bold" size={18} /> Upload Doc
             </button>
           </div>
           {documents.length === 0 ? (
@@ -1051,14 +990,14 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                 <div key={doc.id} className="bg-white border-2 border-gray-200 rounded-lg p-5 hover:border-blue-300 hover:shadow-lg transition-all">
                   <div className="flex items-start justify-between mb-3">
                     <div className="p-3 bg-blue-50 rounded-lg text-blue-600">
-                      <FileText size={24} />
+                      <FileTextIcon size={24} />
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => downloadDocument(doc)} className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded">
-                        <Download size={18} />
+                        <DownloadSimpleIcon weight="bold" size={18} />
                       </button>
                       <button onClick={() => deleteDocument(doc.id)} className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded">
-                        <Trash2 size={18} />
+                        <TrashIcon size={18} />
                       </button>
                     </div>
                   </div>
@@ -1100,19 +1039,19 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                 onClick={() => { loadProfileTemplates(); setShowImportDialog(true); }}
                 className="px-4 py-2 border border-stone-200 text-stone-600 rounded-full hover:bg-stone-50 text-sm font-bold transition-all flex items-center gap-2"
               >
-                <Download size={16} /> Import Preset
+                <DownloadSimpleIcon weight="bold" size={16} /> Import Preset
               </button>
               <button
                 onClick={() => { loadProfileTemplates(); setShowExportDialog(true); }}
                 className="px-4 py-2 border border-stone-200 text-stone-600 rounded-full hover:bg-stone-50 text-sm font-bold transition-all flex items-center gap-2"
               >
-                <FileText size={16} /> Save as Preset
+                <FileTextIcon size={16} /> Save as Preset
               </button>
               <button
                 onClick={() => setShowPackingDialog(true)}
                 className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
               >
-                <Plus size={18} /> Add Item
+                <PlusIcon weight="bold" size={18} /> Add Item
               </button>
             </div>
           </div>
@@ -1121,7 +1060,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
           {packing.length === 0 ? (
              <div className="text-center py-12 bg-white rounded-xl border border-dashed border-stone-200">
                <div className="w-12 h-12 bg-stone-50 rounded-full flex items-center justify-center mx-auto mb-3 text-stone-300">
-                  <PackageCheck size={24} />
+                  <PackageIcon size={24} />
                </div>
                <p className="text-stone-500 text-sm mb-4">List is empty.</p>
                <button 
@@ -1340,37 +1279,15 @@ export default function AdminTab({ tripId }: { tripId: number }) {
           tripId={tripId}
           onClose={() => setCostDialogFlight(null)}
           onSave={async (cost, paidBy) => {
-            const updated = { ...costDialogFlight, status: "confirmed", cost, paidBy };
+            const updated: StoredFlight = { ...costDialogFlight, status: "confirmed", cost, paidBy };
             
             // Save the master flight record
             await storage.set(`flight:${tripId}:${costDialogFlight.id}`, updated);
 
-            // 1. CREATE DEPARTURE ITEM
-            await addToItinerary(updated.date, {
-              time: updated.time || "", // Departure Time
-              activity: `🛫 Departure: ${updated.airline} ${updated.flightNumber}`,
-              location: updated.departure,
-              transitStart: updated.departure, 
-              transitEnd: updated.arrival,
-              iconType: "flight" as any,
-              sourceId: `flight:${updated.id}`,
-              createdAt: new Date().toISOString()
-            });
-
-            // 2. CREATE ARRIVAL ITEM (Always created now)
-            // We use updated.arrivalDate if it exists, otherwise fallback to updated.date
-            const landingDate = updated.arrivalDate || updated.date;
-            
-            await addToItinerary(landingDate, {
-              time: updated.arrivalTime || "", // Arrival Time
-              activity: `Arrival: ${updated.airline} ${updated.flightNumber}`,
-              location: updated.arrival,
-              transitStart: updated.departure, 
-              transitEnd: updated.arrival,
-              iconType: "flight" as any,
-              sourceId: `flight:${updated.id}`,
-              createdAt: new Date().toISOString()
-            });
+            // Add the departure and arrival to the itinerary
+            for (const { date, item } of flightEntries(updated)) {
+              await addToItinerary(date, { ...item, createdAt: new Date().toISOString() });
+            }
 
             setCostDialogFlight(null);
           }}
@@ -1383,17 +1300,11 @@ export default function AdminTab({ tripId }: { tripId: number }) {
           tripId={tripId}
           onClose={() => setCostDialogHotel(null)}
           onSave={async (cost, paidBy) => {
-            const updated = { ...costDialogHotel, status: "confirmed", cost, paidBy };
+            const updated: StoredHotel = { ...costDialogHotel, status: "confirmed", cost, paidBy };
             await storage.set(`hotel:${tripId}:${costDialogHotel.id}`, updated);
-            await addToItinerary(updated.checkIn, {
-              time: "15:00", // Default standard check-in time
-              activity: `Check-in: ${updated.name}`,
-              location: updated.address,
-              notes: `Conf: ${updated.confirmationNumber || "N/A"}`,
-              iconType: "hotel",
-              sourceId: `hotel:${updated.id}`,
-              createdAt: new Date().toISOString()
-            });
+            for (const { date, item } of hotelEntries(updated)) {
+              await addToItinerary(date, { ...item, createdAt: new Date().toISOString() });
+            }
             setCostDialogHotel(null);
           }}
         />
@@ -1405,35 +1316,13 @@ export default function AdminTab({ tripId }: { tripId: number }) {
           tripId={tripId}
           onClose={() => setCostDialogTransport(null)}
           onSave={async (cost, paidBy) => {
-            const updated = { ...costDialogTransport, status: "confirmed", cost, paidBy };
+            const updated: StoredTransport = { ...costDialogTransport, status: "confirmed", cost, paidBy };
             await storage.set(`transport:${tripId}:${costDialogTransport.id}`, updated);
 
-            // 1. POST DEPARTURE
-            await addToItinerary(updated.date || "", {
-              time: updated.time || "",
-              activity: `Leaving: ${updated.departure} (${updated.type})`,
-              location: updated.departure,
-              transitStart: updated.departure, 
-              transitEnd: updated.arrival,
-              iconType: "transport",
-              sourceId: `transport:${updated.id}`,
-              notes: updated.details || "",
-              createdAt: new Date().toISOString()
-            });
-
-            // 2. POST ARRIVAL
-            const landDate = updated.arrivalDate || updated.date || "";
-            await addToItinerary(landDate, {
-              time: updated.arrivalTime || "",
-              activity: `Arriving: ${updated.arrival} (${updated.type})`,
-              location: updated.arrival,
-              transitStart: updated.departure, 
-              transitEnd: updated.arrival,
-              iconType: "transport",
-              sourceId: `transport:${updated.id}`,
-              notes: "",
-              createdAt: new Date().toISOString()
-            });
+            // Add the departure and arrival to the itinerary
+            for (const { date, item } of transportEntries(updated)) {
+              await addToItinerary(date, { ...item, createdAt: new Date().toISOString() });
+            }
 
             setCostDialogTransport(null);
           }}
@@ -1469,7 +1358,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       {/* === TOAST NOTIFICATION === */}
       {toastMsg && (
         <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-6 py-3 rounded-full shadow-2xl z-[100] flex items-center gap-2 animate-in slide-in-from-bottom-5 fade-in font-bold text-sm whitespace-nowrap">
-          <CheckCircle size={18} className="text-emerald-400" />
+          <CheckCircleIcon size={18} className="text-emerald-400" />
           {toastMsg}
         </div>
       )}

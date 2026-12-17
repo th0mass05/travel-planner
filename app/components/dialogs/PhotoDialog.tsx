@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Camera } from "lucide-react";
+import { CameraIcon } from "@phosphor-icons/react";
 import { PhotoData, PhotoDialogProps } from "../../types"; 
 
 export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
@@ -35,7 +35,7 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
     <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div role="dialog" aria-modal="true" aria-labelledby="photo-dialog-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-6 sm:p-8 text-stone-900 animate-in zoom-in-95 duration-200">
         <div className="mb-6">
-          <div className="flex items-center gap-2 text-rose-500 mb-2"><Camera size={18} /><span className="text-xs font-bold uppercase tracking-widest">Photo Gallery</span></div>
+          <div className="flex items-center gap-2 text-rose-500 mb-2"><CameraIcon size={18} /><span className="text-xs font-bold uppercase tracking-widest">Photo Gallery</span></div>
           <h3 id="photo-dialog-title" className="text-2xl font-serif">Add Photo</h3>
           <p className="text-stone-500 text-sm mt-1">Save a favourite moment from your journey.</p>
         </div>
@@ -59,7 +59,7 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
                         <img src={formData.url} alt="Preview" className="h-40 max-w-full object-contain rounded-lg shadow-sm" />
                     ) : (
                         <div className="py-6 text-stone-400 group-hover:text-stone-600">
-                            <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3"><Camera size={24} /></div>
+                            <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3"><CameraIcon size={24} /></div>
                             <span className="text-sm font-medium">Click to upload photo</span>
                         </div>
                     )}

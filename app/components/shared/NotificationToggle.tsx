@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Bell, BellOff } from "lucide-react";
+import { BellIcon, BellSlashIcon } from "@phosphor-icons/react";
 import { auth } from "../../../firebase";
 import { storage } from "../../../firebaseStore";
 
@@ -63,7 +63,7 @@ export default function NotificationToggle({ tripId }: { tripId: number }) {
           : "bg-gray-100 text-gray-400 hover:bg-gray-200"
       }`}
     >
-      {enabled ? <Bell size={20} className="fill-current" /> : <BellOff size={20} />}
+      {enabled ? <BellIcon size={20} /> : <BellSlashIcon size={20} />}
     </button>
   );
 }

@@ -12,7 +12,7 @@ import {
 } from "../types";
 import React, { useState, useEffect } from "react";
 import { formatDistanceToNow } from "date-fns";
-import { ShoppingBag, Check, MapPin } from "lucide-react";
+import { CheckIcon, MapPinIcon, ShoppingBagIcon } from "@phosphor-icons/react";
 import { auth, db } from "../../firebase"; 
 import { storage } from "../../firebaseStore";
 import { doc, getDoc } from "firebase/firestore";
@@ -59,20 +59,7 @@ export const deleteKey = async (key: string) => {
   }
 };
 
-// Helper to get all dates between start and end
-export const getDatesInRange = (startDate: string, endDate: string) => {
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  const dates = [];
-
-  // Iterate from start to end date
-  let current = new Date(start);
-  while (current <= end) {
-    dates.push(new Date(current).toISOString().split("T")[0]);
-    current.setDate(current.getDate() + 1);
-  }
-  return dates;
-};
+export { getDatesInRange } from "./tripDates";
 
 // Helper to compress images before saving
 export const compressImage = (file: File): Promise<string> => {

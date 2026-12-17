@@ -7,9 +7,7 @@ import {
   PhotoData, PhotosTabProps
 } from "../../types"; 
 import { uploadDualImages } from "../../helpers/helpers";
-import {
-  Plus, Calendar, MapPin, Camera, Download
-} from "lucide-react";
+import { CalendarIcon, CameraIcon, DownloadSimpleIcon, MapPinIcon, PlusIcon } from "@phosphor-icons/react";
 import { storage } from "../../../firebaseStore";
 import TripAuthorInfo from "../../helpers/TripAuthorInfo";
 export default function PhotosTab({ tripId }: PhotosTabProps) {
@@ -68,7 +66,7 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
           onClick={() => setShowAddDialog(true)}
           className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
         >
-          <Plus size={16} />
+          <PlusIcon weight="bold" size={16} />
           Add Photo
         </button>
         </div>
@@ -77,7 +75,7 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
       {photos.length === 0 ? (
         <div className="bg-white border border-dashed border-stone-200 rounded-2xl px-6 py-16 sm:py-20 text-center">
           <div className="w-14 h-14 rounded-full bg-rose-50 flex items-center justify-center mb-5 mx-auto">
-            <Camera size={24} className="text-rose-500" />
+            <CameraIcon size={24} className="text-rose-500" />
           </div>
           <h3 className="text-2xl font-serif text-stone-900 mb-2">
             Every journey has a story
@@ -89,7 +87,7 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
             onClick={() => setShowAddDialog(true)}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
           >
-            <Plus size={16} />
+            <PlusIcon weight="bold" size={16} />
             Upload First Photo
           </button>
         </div>
@@ -121,11 +119,11 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
                 <div className="mt-auto pt-4 border-t border-stone-100 flex items-end justify-between gap-3 text-xs text-stone-500">
                   <div className="space-y-2 min-w-0">
                     {photo.date && <div className="flex items-center gap-2">
-                      <Calendar size={14} className="shrink-0 text-stone-400" />
+                      <CalendarIcon size={14} className="shrink-0 text-stone-400" />
                       <span>{photo.date}</span>
                     </div>}
                     {photo.location && <div className="flex items-start gap-2">
-                      <MapPin size={14} className="shrink-0 text-rose-400" />
+                      <MapPinIcon size={14} className="shrink-0 text-rose-400" />
                       <span className="break-words">{photo.location}</span>
                     </div>}
                   </div>
@@ -141,7 +139,7 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
                       title="Download High-Res Original"
                       aria-label={`Download original photo: ${photo.caption || "Trip memory"}`}
                     >
-                      <Download size={18} />
+                      <DownloadSimpleIcon weight="bold" size={18} />
                     </a>
                   )}
                 </div>

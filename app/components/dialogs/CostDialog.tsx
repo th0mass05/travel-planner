@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import CreatorBadge from "../../hooks/CreatorBadge";
-import { Star } from "lucide-react";
+import { StarIcon } from "@phosphor-icons/react";
 import { storage } from "../../../firebaseStore";
 export default function CostDialog({
   item,
@@ -114,10 +114,8 @@ export default function CostDialog({
                      isActive ? "text-amber-400" : "text-stone-200"
                    }`}
                  >
-                   <Star 
+                   <StarIcon 
                      size={28} 
-                     className={isActive ? "fill-amber-400" : ""} 
-                     strokeWidth={isActive ? 0 : 2} 
                    />
                  </button>
                );

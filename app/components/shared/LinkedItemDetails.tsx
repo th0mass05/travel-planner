@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ExternalLink, Star } from "lucide-react";
+import { ArrowSquareOutIcon, StarIcon } from "@phosphor-icons/react";
 import { storage } from "../../../firebaseStore";
 import { StoredPlace } from "../../types";
 
@@ -63,7 +63,7 @@ export default function LinkedItemDetails({ sourceId, tripId }: { sourceId: stri
          <div className="flex flex-wrap gap-2 mt-1">
            {place.rating && (
               <span className="flex items-center gap-1 bg-amber-50 text-amber-700 px-2 py-1 rounded text-xs font-bold shadow-sm border border-amber-100/50">
-                <Star size={12} className="fill-amber-400 text-amber-400" /> {place.rating}
+                <StarIcon size={12} className="text-amber-400" /> {place.rating}
               </span>
            )}
            {place.category && (
@@ -73,7 +73,7 @@ export default function LinkedItemDetails({ sourceId, tripId }: { sourceId: stri
            )}
            {place.link && (
              <a onClick={(e) => e.stopPropagation()} href={place.link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 bg-stone-50 hover:bg-stone-100 text-stone-600 px-2 py-1 rounded text-xs font-bold transition-colors shadow-sm border border-stone-200/50">
-               <ExternalLink size={12} /> Website
+               <ArrowSquareOutIcon size={12} /> Website
              </a>
            )}
          </div>

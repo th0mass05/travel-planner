@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plane } from "lucide-react";
+import { AirplaneIcon } from "@phosphor-icons/react";
 import {FlightData, FlightDialogProps } from "../../types"; 
 import FlightSearch from "../shared/FlightSearch";
 import { applyFlightMatch } from "../../helpers/flightSearch";
@@ -68,7 +68,7 @@ export default function FlightDialog({ onClose, onAdd, initialData, defaultDate,
           {/* DEPARTURE SECTION */}
           <div className="bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-4">
             <h4 className="text-xs font-bold uppercase text-stone-400 tracking-widest flex items-center gap-2">
-              <Plane size={12} className="rotate-[-45deg]" /> Departure
+              <AirplaneIcon size={12} className="rotate-[-45deg]" /> Departure
             </h4>
             <div className="grid grid-cols-3 gap-3">
                <div className="col-span-1">
@@ -114,7 +114,7 @@ export default function FlightDialog({ onClose, onAdd, initialData, defaultDate,
           {/* ARRIVAL SECTION */}
           <div className="bg-stone-50 p-4 rounded-xl border border-stone-200 space-y-4">
             <h4 className="text-xs font-bold uppercase text-stone-400 tracking-widest flex items-center gap-2">
-              <Plane size={12} className="rotate-[45deg]" /> Arrival
+              <AirplaneIcon size={12} className="rotate-[45deg]" /> Arrival
             </h4>
             <div className="grid grid-cols-3 gap-3">
                <div className="col-span-1">

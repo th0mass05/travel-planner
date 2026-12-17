@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MapPin } from "lucide-react";
+import { MapPinIcon } from "@phosphor-icons/react";
 import { ShoppingData, ShoppingDialogProps } from "../../types";
 import { compressImage } from "@/app/helpers/helpers";
 export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existingCategories }: ShoppingDialogProps) {
@@ -111,7 +111,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
                  <div className="flex flex-wrap gap-2 mb-3">
                    {formData.linkedPlaces.map(place => (
                      <div key={place.id} className="bg-rose-50 border border-rose-200 text-rose-700 px-2.5 py-1.5 rounded-md text-xs font-bold flex items-center gap-1.5 shadow-sm animate-in fade-in zoom-in-95">
-                       <MapPin size={12} className="text-rose-500" />
+                       <MapPinIcon size={12} className="text-rose-500" />
                        {place.name}
                        <button
                          type="button"

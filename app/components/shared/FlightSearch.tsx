@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, LoaderCircle, Search } from "lucide-react";
+import { CheckIcon, CircleNotchIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { auth } from "../../../firebase";
 import { parseFlightSearch, type FlightMatch, type FlightSearchResponse } from "../../helpers/flightSearch";
 
@@ -110,7 +110,7 @@ export default function FlightSearch({ tripId, defaultDate, onSelect }: {
         )}
         <div><label htmlFor="flight-search-date" className={labelClass}>Departure date</label><input id="flight-search-date" type="date" value={date} onChange={event => { resetSearch(); setDate(event.target.value); }} className={inputClass} /><p className="text-xs text-stone-500 mt-1">The date at the departure airport.</p></div>
         <button type="submit" disabled={loading} className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-stone-800 disabled:opacity-50 disabled:cursor-not-allowed">
-          {loading ? <LoaderCircle size={16} className="animate-spin" /> : <Search size={16} />}{loading ? "Searching…" : "Search flights"}
+          {loading ? <CircleNotchIcon size={16} className="animate-spin" /> : <MagnifyingGlassIcon size={16} />}{loading ? "Searching…" : "Search flights"}
         </button>
       </form>
       {error && <p role="alert" className="rounded-lg border border-rose-100 bg-rose-50 p-3 text-sm text-rose-600">{error}</p>}
@@ -126,7 +126,7 @@ export default function FlightSearch({ tripId, defaultDate, onSelect }: {
               <span className="min-w-0"><span className="block text-lg font-serif text-stone-900">{flight.arrival} · {flight.arrivalTime}</span><span className="block text-xs text-stone-500 break-words">{flight.arrivalName}</span><span className="block text-xs text-stone-500 mt-1">{flight.arrivalDate}{flight.arrivalDate > flight.date ? " · arrives later date" : flight.arrivalDate < flight.date ? " · arrives earlier date" : ""}</span><span className="block text-[10px] text-stone-400 break-words">{flight.arrivalTimezone.replaceAll("_", " ")}</span></span>
             </span>
             {flight.aliases.length > 1 && <span className="block mt-2 text-xs text-stone-500">Also listed as {flight.aliases.filter(alias => alias !== flight.ident).join(", ")}</span>}
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-rose-600">{selected === flight.id ? <><Check size={14} /> Details filled in</> : "Use this flight"}</span>
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-rose-600">{selected === flight.id ? <><CheckIcon weight="bold" size={14} /> Details filled in</> : "Use this flight"}</span>
           </button>)}
         </div>
         {nextCursor && <button type="button" disabled={loading} onClick={() => void search(nextCursor)} className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-bold text-stone-600 hover:bg-stone-100 disabled:opacity-50">{loading ? "Loading…" : "Load more results"}</button>}
