@@ -90,7 +90,9 @@ function routeFixture({ member = true, allowed, providerStatus = 200, key = "pri
     if (url.endsWith("/airports/KJFK")) return Response.json({ name: "JFK", timezone: "America/New_York" });
     throw new Error("Unexpected network request");
   };
-  const route = load("../app/api/flights/search/route.ts", { require: () => helpers, fetch, process: { env: { FLIGHTAWARE_API_KEY: key, NEXT_PUBLIC_FIREBASE_API_KEY: "firebase", NEXT_PUBLIC_FIREBASE_PROJECT_ID: "test", FLIGHTAWARE_ALLOWED_UIDS: allowed } } });
+  const globals = { fetch, process: { env: { FLIGHTAWARE_API_KEY: key, NEXT_PUBLIC_FIREBASE_API_KEY: "firebase", NEXT_PUBLIC_FIREBASE_PROJECT_ID: "test", FLIGHTAWARE_ALLOWED_UIDS: allowed } } };
+  const tripAuth = load("../app/helpers/tripAuth.ts", globals);
+  const route = load("../app/api/flights/search/route.ts", { ...globals, require: path => path.endsWith("tripAuth") ? tripAuth : helpers });
   const request = (body = query, token = "token") => route.POST(new Request("http://localhost/api/flights/search", { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body: JSON.stringify(body) }));
   return { request, calls, providerCalls: () => calls.filter(call => call.url.includes("aeroapi.flightaware")) };
 }

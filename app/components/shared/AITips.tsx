@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Sparkles, RefreshCw } from "lucide-react";
-import { doc, setDoc, collection, query, where, getDocs, onSnapshot } from "firebase/firestore";import { db } from "../../../firebase"; 
+import { doc, setDoc, collection, query, where, getDocs, onSnapshot } from "firebase/firestore";
+import { auth, db } from "../../../firebase";
 
 export default function ProTipWidget({ dayLocations, city, tripId, dayDate }: any) {
   const [tip, setTip] = useState<string | null>(null);
@@ -13,6 +14,9 @@ export default function ProTipWidget({ dayLocations, city, tripId, dayDate }: an
   const fetchNewTipFromAI = async () => {
     setLoading(true);
     try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error("Not signed in");
+
       //Grab all previously generated tips for THIS trip from Firestore
       const tipsQuery = query(collection(db, "ai_tips"), where("tripId", "==", tripId));
       const querySnapshot = await getDocs(tipsQuery);
@@ -23,11 +27,13 @@ export default function ProTipWidget({ dayLocations, city, tripId, dayDate }: an
       //  2. Send the previousTips array to our backend
       const res = await fetch("/api/generate-tip", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ 
-          locations: dayLocations, 
-          city, 
-          previousTips
+          tripId,
+          // Trim to the limits the API enforces so busy days still get a tip
+          locations: dayLocations.slice(0, 15).map((location: string) => location.slice(0, 120)),
+          city: (city || "").slice(0, 100),
+          previousTips: previousTips.slice(-20)
         }),
       });
       if (!res.ok) throw new Error("Backend API failed");
