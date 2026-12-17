@@ -17,7 +17,10 @@ import { GoogleMap, Marker, InfoWindow, useJsApiLoader } from '@react-google-map
 import TripAuthorInfo from "./helpers/TripAuthorInfo";
 import LinkedItemDetails from "./components/shared/LinkedItemDetails";
 import FriendsView from "./components/FriendsView";
-import NotificationToggle from "./components/shared/NotificationToggle";
+import TripHeader from "./components/shared/TripHeader";
+import HeaderPhotoDialog from "./components/dialogs/HeaderPhotoDialog";
+import { requestPlacePhotos } from "./components/shared/PhotoSuggestions";
+import { storeTripImage } from "./helpers/tripImages";
 import { FlightCard, HotelCard, TransportCard, PlaceCard, TripCard } from "./components/cards";
 import {AdminTab, ItineraryTab, PlacesTab, PhotosTab, ScrapbookTab, ShoppingTab, BudgetTab} from "./components/tabs";
 import {
@@ -33,7 +36,7 @@ import {
   FlightDialogProps, HotelDialogProps, PackingDialogProps, 
   ShoppingDialogProps, ActivityDialogProps, TripDialogProps, 
   ConfirmToItineraryDialogProps, IconType, ItineraryItem, ItineraryDay, 
-  HomePageProps, TripCardProps, TripViewProps, TabId 
+  HomePageProps, TripCardProps, TripViewProps, TabId, TripHeaderChange 
 } from "./types"; 
 import { 
   createGoogleCalendarLink,
@@ -93,6 +96,13 @@ import { actionAsyncStorage } from "next/dist/server/app-render/action-async-sto
 
 
 
+// Uploads newly chosen photos, and leaves ones that have not changed alone
+async function storeTripPhotos(tripId: number, data: TripFormData, existing?: TripData) {
+  const store = (image = "", before = "") => image === before ? image : storeTripImage(tripId, image);
+  const [imageUrl, headerImageUrl] = await Promise.all([store(data.imageUrl, existing?.imageUrl), store(data.headerImageUrl, existing?.headerImageUrl)]);
+  return { imageUrl, headerImageUrl };
+}
+
 export default function TravelJournal() {
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
@@ -147,13 +157,9 @@ export default function TravelJournal() {
     const existing = trips.find(t => t.id === tripId);
     if (!existing) return;
 
-    const updatedTrip: TripData = {
-      ...existing, // Keep ID, ownerId, members, etc.
-      ...data,     // Overwrite title, image, dates, etc.
-    };
-
-    // 2. Save to DB
-    await storage.set(`trip:${tripId}`, updatedTrip);
+    // 2. Save only what the form holds, so members, locations and anything else changed since are kept
+    const photos = await storeTripPhotos(tripId, data, existing);
+    await storage.updateMany([{ key: `trip:${tripId}`, value: { ...data, ...photos } }]);
 
     // 3. Refresh the UI list
     await loadTrips(user.uid);
@@ -233,9 +239,12 @@ export default function TravelJournal() {
     const user = auth.currentUser;
     if (!user) throw new Error("Not logged in");
 
+    // Photos are uploaded once the trip exists, as they belong to it
     const trip: TripData = {
       id: Date.now(),
       ...tripData,
+      imageUrl: "",
+      headerImageUrl: "",
       ownerId: user.uid,
       members: [user.uid],
       createdAt: new Date().toISOString(),
@@ -243,6 +252,14 @@ export default function TravelJournal() {
     };
 
     await storage.set(`trip:${trip.id}`, trip);
+    try {
+      const photos = await storeTripPhotos(trip.id, tripData);
+      await storage.updateMany([{ key: `trip:${trip.id}`, value: photos }]);
+      Object.assign(trip, photos);
+    } catch (issue) {
+      console.error("The trip was created, but its photo could not be saved", issue);
+      alert("Your journey was created, but its photo could not be saved. You can add it again from Edit.");
+    }
 
 
 
@@ -384,7 +401,8 @@ export default function TravelJournal() {
     return (
       <TripView
         trip={selectedTrip}
-        onBack={() => {
+        onBack={latest => {
+          setTrips(previous => previous.map(trip => trip.id === latest.id ? latest : trip));
           setCurrentView("home");
           setSelectedTrip(null);
         }}
@@ -626,6 +644,23 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
     return () => unsub();
   }, [initialTrip.id]);
 
+  const [editingHeader, setEditingHeader] = useState(false);
+  const [headerPlaces, setHeaderPlaces] = useState<StoredPlace[] | null>(null);
+  const openHeaderEditor = () => {
+    setEditingHeader(true);
+    storage.getAll<StoredPlace>(`place:${trip.id}:`).then(setHeaderPlaces, issue => {
+      console.error("Could not load places for header ideas", issue);
+      setHeaderPlaces([]);
+    });
+  };
+  const saveHeader = async (change: TripHeaderChange, downloadLocation?: string) => {
+    const saved = { ...change, headerImageUrl: await storeTripImage(trip.id, change.headerImageUrl) };
+    await storage.updateMany([{ key: `trip:${trip.id}`, value: saved }]);
+    setTrip(previous => ({ ...previous, ...saved }));
+    // Unsplash asks to be told when one of its photos is used
+    if (downloadLocation) requestPlacePhotos({ tripId: trip.id, used: downloadLocation }).catch(() => {});
+  };
+
   const [summary, setSummary] = useState({
     flights: 0,
     hotels: 0,
@@ -698,47 +733,8 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
       `}</style>
 
       {/* 1. HERO HEADER */}
-      <div className="relative h-[40vh] min-h-[300px] w-full group">
-        
-        {/* Back Button (Floating) */}
-        <button
-            onClick={onBack}
-            className="absolute top-6 left-6 z-20 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm hover:bg-white transition-all text-sm font-bold text-stone-800 flex items-center gap-2"
-        >
-            <CaretLeftIcon size={16} /> All Journeys
-        </button>
-
-        {/* Cover Image */}
-        {trip.imageUrl ? (
-            <img
-            src={trip.imageUrl}
-            alt={trip.destination}
-            className="w-full h-full object-cover brightness-[0.85]"
-            />
-        ) : (
-            <div className={`w-full h-full bg-gradient-to-br ${trip.bgGradient}`} />
-        )}
-        
-        {/* Title Content Overlay */}
-        <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/60 via-black/30 to-transparent pt-20 pb-8 px-8">
-            <div className="max-w-7xl mx-auto flex items-end justify-between">
-                <div className="text-white">
-                    <div className="flex items-center gap-3 mb-2 opacity-90">
-                        <span className="uppercase tracking-widest text-xs font-bold">{trip.country}</span>
-                        <span>•</span>
-                        <span className="font-serif italic">{tripYear(trip)}</span>
-                    </div>
-                    <h1 className="text-5xl md:text-7xl font-serif mb-2 tracking-tight">{trip.destination}</h1>
-                    <p className="text-white/80 text-lg font-light max-w-xl">{trip.tagline}</p>
-                </div>
-
-                {/* Notification Toggle (styled dark) */}
-                <div className="mb-2">
-                    <NotificationToggle tripId={trip.id} />
-                </div>
-            </div>
-        </div>
-      </div>
+      <TripHeader trip={trip} onBack={() => onBack(trip)} onEdit={openHeaderEditor} />
+      {editingHeader && <HeaderPhotoDialog trip={trip} places={headerPlaces} onSave={saveHeader} onClose={() => setEditingHeader(false)} />}
 
       {/* 2. STATS BAR */}
       <div ref={tabsAnchorRef} className="h-0 w-full" style={{ scrollMarginTop: '20px' }} />
@@ -798,7 +794,7 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
         {activeTab === "places" && <PlacesTab tripId={trip.id} country={trip.country} />}
         {activeTab === "shopping" && <ShoppingTab tripId={trip.id} />}
         {activeTab === "photos" && <PhotosTab tripId={trip.id} />}
-        {activeTab === "scrapbook" && <ScrapbookTab tripId={trip.id} />}
+        {activeTab === "scrapbook" && <ScrapbookTab trip={trip} />}
         {activeTab === "admin" && <AdminTab tripId={trip.id} />}
         {activeTab === "budget" && <BudgetTab tripId={trip.id} />}
       </div>

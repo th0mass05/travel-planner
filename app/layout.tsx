@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display, Special_Elite } from "next/font/google";
 import "./globals.css";
 import 'mapbox-gl/dist/mapbox-gl.css';
 import IconProvider from "./components/shared/IconProvider";
@@ -20,6 +20,13 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
 });
 
+// Typewriter lettering for the journal
+const specialElite = Special_Elite({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-journal",
+});
+
 export const metadata: Metadata = {
   title: "Travel Planner", // Feel free to change your app name here!
   description: "A beautiful travel itinerary planner",
@@ -32,7 +39,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased font-sans text-gray-900`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${specialElite.variable} antialiased font-sans text-gray-900`}>
         <IconProvider>{children}</IconProvider>
       </body>
     </html>

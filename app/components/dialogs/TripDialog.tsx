@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { CameraIcon } from "@phosphor-icons/react";
-import { compressImage } from "../../helpers/helpers";
 import { tripStatus, tripYear } from "../../helpers/tripDates";
+import { CENTRE } from "../../helpers/tripHeader";
+import { prepareTripImage } from "../../helpers/tripImages";
+import PhotoPositioner from "../shared/PhotoPositioner";
 import { TripFormData, TripDialogProps } from "../../types";
 
 export default function TripDialog({ initialData, onClose, onSubmit }: TripDialogProps) {
@@ -15,6 +17,10 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
           year: initialData.year, // Keep as number
           tagline: initialData.tagline,
           imageUrl: initialData.imageUrl || "",
+          imagePosition: initialData.imagePosition || CENTRE,
+          headerImageUrl: initialData.headerImageUrl || "",
+          headerPosition: initialData.headerPosition || CENTRE,
+          headerCredit: initialData.headerCredit || null,
           bgGradient: initialData.bgGradient || "from-stone-200 to-stone-300",
           status: initialData.status || "upcoming",
         }
@@ -26,6 +32,10 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
           year: new Date().getFullYear(), 
           tagline: "",
           imageUrl: "",
+          imagePosition: CENTRE,
+          headerImageUrl: "",
+          headerPosition: CENTRE,
+          headerCredit: null,
           bgGradient: "from-rose-100 to-teal-100",
           status: "upcoming",
         }
@@ -33,15 +43,19 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-        const compressed = await compressImage(file); // Uses your existing helper
-        setFormData({ ...formData, imageUrl: compressed });
-      } catch (err) {
-        console.error(err);
-      }
+  const choosePhoto = async (event: React.ChangeEvent<HTMLInputElement>, use: "main" | "header") => {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // So the same file can be chosen again
+    if (!file) return;
+    setError("");
+    try {
+      const url = await prepareTripImage(file);
+      setFormData(previous => use === "header"
+        ? { ...previous, headerImageUrl: url, headerPosition: CENTRE, headerCredit: null }
+        : { ...previous, imageUrl: url, imagePosition: CENTRE, ...(previous.headerImageUrl ? {} : { headerPosition: CENTRE }) });
+    } catch (issue) {
+      console.error(issue);
+      setError("That image could not be opened. Please try a different one.");
     }
   };
 
@@ -58,7 +72,12 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
     }
     
     setLoading(true);
-    await onSubmit({ ...formData, year: tripYear(formData), status: tripStatus(formData) });
+    try {
+      await onSubmit({ ...formData, year: tripYear(formData), status: tripStatus(formData) });
+    } catch (issue) {
+      console.error("Could not save the trip", issue);
+      setError("Your journey could not be saved. Please check your connection and try again.");
+    }
     setLoading(false);
   };
 
@@ -131,27 +150,48 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
 
           {/* Cover Image */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Cover Image</label>
-            <div className="relative group cursor-pointer">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-              />
-              <div className={`w-full h-32 border-2 border-dashed rounded-xl flex items-center justify-center overflow-hidden transition-all ${
-                  formData.imageUrl ? "border-stone-900" : "border-stone-300 hover:border-stone-400"
-              }`}>
-                {formData.imageUrl ? (
-                  <img src={formData.imageUrl} alt="Cover" className="w-full h-full object-cover" />
-                ) : (
-                  <div className="text-stone-400 flex flex-col items-center">
-                    <CameraIcon size={24} className="mb-2" />
-                    <span className="text-xs font-bold">Upload Cover Photo</span>
+            <p className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">Cover Image</p>
+            {formData.imageUrl ? (
+              <div className="space-y-4">
+                <div>
+                  <p className="mb-1.5 text-sm text-stone-500">Top of the trip page</p>
+                  <PhotoPositioner
+                    url={formData.headerImageUrl || formData.imageUrl} position={formData.headerPosition || CENTRE} label="Top of the trip page" className="aspect-[4/1]" sharpWidth={1400}
+                    onChange={headerPosition => setFormData(previous => ({ ...previous, headerPosition }))}
+                  />
+                </div>
+                <div className="flex gap-4">
+                  <div className="w-40 shrink-0">
+                    <p className="mb-1.5 text-sm text-stone-500">All Journeys card</p>
+                    <PhotoPositioner
+                      url={formData.imageUrl} position={formData.imagePosition || CENTRE} label="All Journeys card" className="aspect-[4/3]"
+                      onChange={imagePosition => setFormData(previous => ({ ...previous, imagePosition }))}
+                    />
                   </div>
-                )}
+                  <div className="flex flex-col items-start justify-center gap-2.5 pt-6 text-left text-xs font-bold text-stone-500">
+                    <label className="cursor-pointer transition-colors focus-within:text-stone-900 hover:text-stone-900">
+                      Change photo
+                      <input type="file" accept="image/*" className="sr-only" onChange={event => choosePhoto(event, "main")} />
+                    </label>
+                    <label className="cursor-pointer transition-colors focus-within:text-stone-900 hover:text-stone-900">
+                      {formData.headerImageUrl ? "Change header photo" : "Use a different photo for the header"}
+                      <input type="file" accept="image/*" className="sr-only" onChange={event => choosePhoto(event, "header")} />
+                    </label>
+                    {formData.headerImageUrl && (
+                      <button type="button" className="text-left transition-colors hover:text-stone-900" onClick={() => setFormData(previous => ({ ...previous, headerImageUrl: "", headerPosition: CENTRE, headerCredit: null }))}>
+                        Use the same photo for both
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
+            ) : (
+              <label className="flex h-32 w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 text-stone-400 transition-all focus-within:border-stone-900 hover:border-stone-400">
+                <CameraIcon size={24} className="mb-2" />
+                <span className="text-xs font-bold">Upload Cover Photo</span>
+                <input type="file" accept="image/*" className="sr-only" onChange={event => choosePhoto(event, "main")} />
+              </label>
+            )}
           </div>
           {error && (
             <div className="p-3 bg-rose-50 border border-rose-100 text-rose-600 text-sm font-medium rounded-lg animate-in fade-in slide-in-from-bottom-2">

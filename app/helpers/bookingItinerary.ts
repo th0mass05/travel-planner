@@ -38,7 +38,7 @@ export function hotelEntries(hotel: StoredHotel): BookingEntry[] {
 
 // Entries saved before "leg" existed are recognised by name. Anything that is not
 // an arrival is the departure, including ones an older edit renamed "Flight: ...".
-const legOf = (item: ItineraryItem) => item.leg ?? (/^Arriv(al|ing):/.test(item.activity) ? "arrival" : "departure");
+export const legOf = (item: ItineraryItem) => item.leg ?? (/^Arriv(al|ing):/.test(item.activity) ? "arrival" : "departure");
 
 // Updates a booking's existing entries, moving them if their date changed. Entries
 // the user deleted stay deleted. All days are saved together, so a failed write

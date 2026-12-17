@@ -172,7 +172,12 @@ export type View = "home" | "trip";
 
 export type TripStatus = "upcoming" | "ongoing" | "completed";
 
-export type TripFormData = {
+export type PhotoPosition = { x: number; y: number }; // Which part of a cropped photo shows, in percent
+
+export type TripHeaderChange = { headerImageUrl: string; headerPosition: PhotoPosition; headerCredit: PhotoCreditData | null };
+
+export type TripFormData = Partial<TripHeaderChange> & { // Without a headerImageUrl, the header uses imageUrl
+  imagePosition?: PhotoPosition; // On the All Journeys card
   destination: string;
   country: string;
   year: number;
@@ -229,7 +234,33 @@ export type ScrapbookEntry = {
 };
 
 export type ScrapbookTabProps = {
-  tripId: number;
+  trip: TripData;
+};
+
+export type TrailMode = "walk" | "train" | "road" | "flight" | "ferry";
+export type LabelPosition = "below" | "right" | "above" | "left";
+
+// One journal page. It only stores what people changed; the rest of the page is
+// worked out from the itinerary, places and photos each time.
+export type JournalStopChange = { x?: number; y?: number; side?: "left" | "right"; label?: LabelPosition; hidden?: boolean };
+export type JournalPhotoChange = { x?: number; y?: number; w?: number; rot?: number; z?: number; to?: string | null; hidden?: boolean };
+export type JournalIconChange = { x?: number; y?: number; w?: number; rot?: number }; // x and y are from its automatic position
+export type JournalImage = {
+  url: string; x: number; y: number; w: number; rot: number; z: number; framed: boolean; ratio: number; hidden?: boolean;
+};
+export type JournalText = { text: string; x: number; y: number; size: number; rot: number; hidden?: boolean };
+export type JournalDoc = {
+  date: string;
+  stops?: Record<string, JournalStopChange>;
+  photos?: Record<string, JournalPhotoChange>;
+  images?: Record<string, JournalImage>;
+  modes?: Record<string, TrailMode>;
+  icons?: Record<string, JournalIconChange>; // Vehicle pictures, by trail
+  texts?: Record<string, JournalText>;
+};
+export type JournalPatch = Omit<JournalDoc, "date" | "images" | "texts"> & {
+  images?: Record<string, Partial<JournalImage>>;
+  texts?: Record<string, Partial<JournalText>>;
 };
 
 export type StoredPlace = PlaceData & {
@@ -386,7 +417,7 @@ export type TripCardProps = {
 
 export type TripViewProps = {
   trip: TripData;
-  onBack: () => void;
+  onBack: (trip: TripData) => void; // Passes on the latest version
 };
 
 export type TabId =

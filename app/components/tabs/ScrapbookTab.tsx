@@ -1,66 +1,107 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { CaretLeftIcon } from "@phosphor-icons/react";
 import { storage } from "../../../firebaseStore";
-import { ScrapbookEntry, ScrapbookTabProps } from "../../types"; // Adjust this path if your types folder is somewhere else!
+import { journalPhotos, journalStops, mergeJournal, tidyJournal, type AlbumPhoto } from "../../helpers/journal";
+import { formatDay, getDatesInRange, localToday } from "../../helpers/tripDates";
+import type { ItineraryDay, JournalDoc, JournalPatch, ScrapbookTabProps, StoredPlace, StoredTransport } from "../../types";
+import ConfirmDialog from "../dialogs/ConfirmDialog";
+import JournalPage from "../shared/JournalPage";
 
-export default function ScrapbookTab({ tripId }: ScrapbookTabProps) {
+const ARROW = "rounded-full border border-stone-200 bg-white p-2.5 text-stone-600 transition-colors hover:border-stone-900 hover:text-stone-900 disabled:opacity-30 disabled:hover:border-stone-200";
 
-  const [entries, setEntries] = useState<ScrapbookEntry[]>([]);
+export default function ScrapbookTab({ trip }: ScrapbookTabProps) {
+  const dates = getDatesInRange(trip.startDate, trip.endDate);
+  const [date, setDate] = useState(() => {
+    const today = localToday();
+    return dates.includes(today) ? today : dates[0] || "";
+  });
+  const [days, setDays] = useState<ItineraryDay[] | null>(null);
+  const [places, setPlaces] = useState<StoredPlace[]>([]);
+  const [album, setAlbum] = useState<AlbumPhoto[]>([]);
+  const [transports, setTransports] = useState<StoredTransport[]>([]);
+  const [journals, setJournals] = useState<Record<string, JournalDoc>>({});
+  const [confirmingTidy, setConfirmingTidy] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-
+  // Everything is live, so the page keeps up with the rest of the trip
   useEffect(() => {
-    loadEntries();
-  }, [tripId]);
+    const unsubscribers = [
+      storage.subscribeToList(`itinerary:${trip.id}:date:`, setDays),
+      storage.subscribeToList(`place:${trip.id}:`, setPlaces),
+      storage.subscribeToList(`photo:${trip.id}:`, setAlbum),
+      storage.subscribeToList(`transport:${trip.id}:`, setTransports),
+      storage.subscribeToList(`journal:${trip.id}:date:`, (docs: JournalDoc[]) => setJournals(Object.fromEntries(docs.map(doc => [doc.date, doc])))),
+    ];
+    return () => unsubscribers.forEach(unsubscribe => unsubscribe());
+  }, [trip.id]);
 
-  const loadEntries = async () => {
-    const result = await storage.list(`scrapbook:${tripId}:`);
-    const loadedEntries: ScrapbookEntry[] = [];
+  const index = dates.indexOf(date);
+  const items = days?.find(day => day.date === date)?.items || [];
+  const doc = journals[date] || { date };
+  const key = `journal:${trip.id}:date:${date}`;
 
-
-    if (result && result.keys) {
-      for (const key of result.keys) {
-        const data = await storage.get(key);
-        if (data && data.value) {
-          loadedEntries.push(JSON.parse(data.value));
-        }
-      }
+  const save = async (write: Promise<void>) => {
+    setSaveError("");
+    try { await write; } catch (issue) {
+      console.error("Could not save the journal", issue);
+      setSaveError("Your last change could not be saved. Please check your connection and try again.");
     }
-
-    setEntries(
-      loadedEntries.sort((a: ScrapbookEntry, b: ScrapbookEntry) => a.day - b.day)
-    );
-
+  };
+  const onPatch = (patch: JournalPatch) => {
+    setJournals(previous => ({ ...previous, [date]: mergeJournal(previous[date] || { date }, patch) }));
+    save(storage.updateMany([{ key, value: { date, ...patch } }]));
+  };
+  const onTidy = () => {
+    const tidied = tidyJournal(doc);
+    setJournals(previous => ({ ...previous, [date]: tidied }));
+    save(storage.set(key, tidied));
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-serif text-gray-900">Travel Scrapbook</h2>
-        <p className="text-gray-800 mt-1">
-          Daily journal entries from your journey
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="text-3xl font-serif text-stone-900">Travel Journal</h2>
+          <p className="mt-3 font-light text-stone-500">Your days, drawn from your itinerary and photos. Everyone on the trip can edit it.</p>
+        </div>
+        {index >= 0 && (
+          <div className="flex items-center gap-4">
+            <button type="button" aria-label="Previous day" disabled={index === 0} onClick={() => setDate(dates[index - 1])} className={ARROW}><CaretLeftIcon size={18} /></button>
+            <div className="min-w-36 text-center">
+              <span className="block font-serif text-xl text-stone-900">Day {index + 1} of {dates.length}</span>
+              <span className="text-sm text-stone-500">{formatDay(date, { weekday: "short", month: "long", day: "numeric" })}</span>
+            </div>
+            <button type="button" aria-label="Next day" disabled={index === dates.length - 1} onClick={() => setDate(dates[index + 1])} className={ARROW}><CaretLeftIcon size={18} mirrored /></button>
+          </div>
+        )}
       </div>
 
-      {entries.length === 0 ? (
-        <div className="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
-          <p className="text-gray-700">No scrapbook entries yet</p>
-        </div>
+      {saveError && <p role="alert" className="rounded-lg border border-rose-100 bg-rose-50 p-3 text-sm text-rose-600">{saveError}</p>}
+
+      {index < 0 ? (
+        <p className="rounded-2xl border border-dashed border-stone-200 bg-white py-20 text-center text-stone-500">Set your trip&apos;s start and end dates to create its journal.</p>
+      ) : days === null ? (
+        <p role="status" className="py-20 text-center text-stone-500">Opening your journal...</p>
       ) : (
-        entries.map((entry: ScrapbookEntry) => (
+        <JournalPage
+          key={date}
+          tripId={trip.id}
+          stops={journalStops(items, transports)}
+          photos={journalPhotos(items, places, album, date)}
+          doc={doc}
+          onPatch={onPatch}
+          onTidy={() => setConfirmingTidy(true)}
+        />
+      )}
 
-          <div
-            key={entry.id}
-            className="bg-white border-2 rounded-lg overflow-hidden"
-          >
-            <div className="px-6 py-4 bg-gradient-to-r from-rose-500 to-purple-500 text-white">
-              <h3 className="text-2xl font-serif">{entry.title}</h3>
-              <p className="text-sm opacity-80">{entry.date}</p>
-            </div>
-
-            <div className="p-6">
-              <p className="text-gray-700 italic">{entry.content}</p>
-            </div>
-          </div>
-        ))
+      {confirmingTidy && (
+        <ConfirmDialog
+          title="Tidy up this day?"
+          message="Places and photos will go back to their automatic positions, for everyone on the trip. Text, stickers and images you added yourself will stay where they are."
+          confirmLabel="Tidy up"
+          onConfirm={onTidy}
+          onClose={() => setConfirmingTidy(false)}
+        />
       )}
     </div>
   );

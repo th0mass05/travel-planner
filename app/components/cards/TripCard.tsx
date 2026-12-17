@@ -4,6 +4,7 @@ import {TripCardProps, TripStatus } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
 import { categoryIcons } from "../../styling/styling";
 import { formatDay, tripStatus, tripYear } from "../../helpers/tripDates";
+import { cssPosition } from "../../helpers/tripHeader";
 
 export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, onAccept, onDecline }: TripCardProps) {
   // ... (keep existing statusConfig and config logic) ...
@@ -25,7 +26,7 @@ export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, o
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md group-hover:shadow-2xl transition-all duration-500">
          {/* ... keep existing image logic ... */}
          {trip.imageUrl ? (
-          <img src={trip.imageUrl} alt={trip.destination} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out" />
+          <img src={trip.imageUrl} alt={trip.destination} style={{ objectPosition: cssPosition(trip.imagePosition) }} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out" />
         ) : (
           <div className={`w-full h-full bg-gradient-to-br ${trip.bgGradient || "from-stone-200 to-stone-300"}`} />
         )}
