@@ -1,5 +1,6 @@
 
 import { auth } from "../../../firebase";   
+import { askToConfirm, notify, notifyAfterReload } from "../shared/Notices";
 import { db } from "../../../firebase";   
 import { doc, getDoc, setDoc, onSnapshot, collection, getDocs } from "firebase/firestore"; 
 import CreatorBadge from "@/app/hooks/CreatorBadge";
@@ -507,7 +508,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
   
   // Helper for Packing stats
   const packedCount = packing.filter((p) => p.packed).length;
-  // 👇 ADD THIS: Groups the list items into categories
+  // ADD THIS: Groups the list items into categories
   const groupedPacking = packing.reduce((acc, item) => {
     const cat = item.category || "Other";
     if (!acc[cat]) acc[cat] = [];
@@ -521,7 +522,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
     const catPacked = items.filter(i => i.packed).length;
     
     return (
-      <div key={category} className="bg-white border border-stone-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-all">
+      <div key={category} className="bg-white border border-stone-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
          <div className="flex justify-between items-baseline mb-4 border-b border-stone-100 pb-2">
            <h4 className="font-serif text-lg text-stone-900">{category}</h4>
            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest bg-stone-50 px-2 py-1 rounded-full">
@@ -591,7 +592,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
   const cols3 = distributeCategories(3);
   // --- CLEANUP TOOL ---
   const cleanUpGhosts = async () => {
-    if (!confirm("This will scan for and delete any broken/empty items that cannot be deleted normally. Continue?")) return;
+    if (!await askToConfirm({ title: "Clean up broken items?", message: "This finds items that are empty or broken and can't be deleted the normal way, then removes them.", confirmLabel: "Clean up" })) return;
 
     let count = 0;
     const prefixes = [`flight:${tripId}:`, `hotel:${tripId}:`, `transport:${tripId}:`, `packing:${tripId}:`];
@@ -635,12 +636,13 @@ export default function AdminTab({ tripId }: { tripId: number }) {
           }
         }
       }
-      alert(`Cleanup complete! Removed ${count} broken items.`);
+      if (!count) { notify("Nothing needed cleaning up."); return; }
+      notifyAfterReload(`Cleanup finished. Removed ${count} broken ${count === 1 ? "item" : "items"}.`);
       // Reload page to refresh state cleanly
       window.location.reload(); 
     } catch (err) {
       console.error("Cleanup failed:", err);
-      alert("An error occurred during cleanup. Check console.");
+      notify("The cleanup stopped partway. Please try again.", "problem");
     }
   };
   return (
@@ -655,7 +657,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setActiveSubTab("members")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition ${
             activeSubTab === "members"
               ? "bg-stone-900 text-white shadow-md"
               : "bg-white text-stone-500 border border-stone-200 hover:border-stone-400 hover:text-stone-900"
@@ -677,7 +679,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
              <button
               key={tab.id}
               onClick={() => setActiveSubTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition-all ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold transition ${
                 activeSubTab === tab.id
                   ? "bg-stone-900 text-white shadow-md"
                   : "bg-white text-stone-500 border border-stone-200 hover:border-stone-400 hover:text-stone-900"
@@ -708,7 +710,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                   setInviteEmail(e.target.value);
                   setInviteStatus("idle");
                 }}
-                className="flex-1 border border-stone-300 rounded-lg px-4 py-3 focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition-all placeholder:text-stone-400"
+                className="flex-1 border border-stone-300 rounded-lg px-4 py-3 focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition placeholder:text-stone-400"
               />
               <button
                 onClick={async () => {
@@ -764,7 +766,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                      setInviteMsg("Failed to send invite.");
                    }
                 }}
-                className="px-6 py-3 bg-stone-900 text-white font-bold rounded-lg hover:bg-stone-800 transition-all shadow-md hover:shadow-lg whitespace-nowrap"
+                className="px-6 py-3 bg-stone-900 text-white font-bold rounded-lg hover:bg-stone-800 transition shadow-md hover:shadow-lg whitespace-nowrap"
               >
                 Send Invite
               </button>
@@ -852,7 +854,8 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                         ) : (
                             <button 
                             onClick={() => handleSendFriendRequest(member.id)} 
-                            className="p-1.5 text-indigo-500 hover:bg-indigo-50 hover:text-indigo-700 rounded-md transition-colors" 
+                            className="p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-900 rounded-md transition-colors"
+                            aria-label="Add as friend" title="Add as friend"
                             >
                             <UserPlusIcon size={18} />
                             </button>
@@ -881,7 +884,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
             <h3 className="text-xl font-serif">Flights</h3>
             <button
               onClick={() => { setEditingFlight(null); setShowFlightDialog(true); }}
-              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition flex items-center gap-2"
             >
               <PlusIcon weight="bold" size={18} /> Add Flight
             </button>
@@ -913,7 +916,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
             <h3 className="text-xl font-serif">Accommodations</h3>
             <button
               onClick={() => { setEditingHotel(null); setShowHotelDialog(true); }}
-              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition flex items-center gap-2"
             >
               <PlusIcon weight="bold" size={18} /> Add Hotel
             </button>
@@ -945,7 +948,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
             <h3 className="text-xl font-serif">Transport</h3>
             <button
               onClick={() => { setEditingTransport(null); setShowTransportDialog(true); }}
-              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition flex items-center gap-2"
             >
               <PlusIcon weight="bold" size={18} /> Add Transport
             </button>
@@ -977,7 +980,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
             <h3 className="text-xl font-serif">Trip Documents</h3>
             <button
               onClick={() => setShowDocumentDialog(true)}
-              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+              className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition flex items-center gap-2"
             >
               <PlusIcon weight="bold" size={18} /> Upload Doc
             </button>
@@ -989,16 +992,16 @@ export default function AdminTab({ tripId }: { tripId: number }) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {documents.map((doc) => (
-                <div key={doc.id} className="bg-white border-2 border-gray-200 rounded-lg p-5 hover:border-blue-300 hover:shadow-lg transition-all">
+                <div key={doc.id} className="bg-white border border-stone-200 rounded-2xl p-5 hover:border-stone-400 hover:shadow-lg transition">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="p-3 bg-blue-50 rounded-lg text-blue-600">
+                    <div className="p-3 bg-stone-100 rounded-lg text-stone-700">
                       <FileTextIcon size={24} />
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={() => downloadDocument(doc)} className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded">
+                      <button onClick={() => downloadDocument(doc)} aria-label="Download" title="Download" className="p-2 text-stone-500 hover:text-stone-900 hover:bg-stone-100 rounded">
                         <DownloadSimpleIcon weight="bold" size={18} />
                       </button>
-                      <button onClick={() => deleteDocument(doc.id)} className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded">
+                      <button onClick={() => deleteDocument(doc.id)} aria-label="Delete" title="Delete" className="p-2 text-stone-500 hover:text-red-600 hover:bg-red-50 rounded">
                         <TrashIcon size={18} />
                       </button>
                     </div>
@@ -1024,13 +1027,13 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               <div className="flex bg-gray-100 p-1 rounded-lg mr-2">
                 <button
                   onClick={() => setPackingMode("shared")}
-                  className={`px-3 py-1.5 rounded-md text-sm font-bold transition-all ${packingMode === "shared" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
+                  className={`px-3 py-1.5 rounded-md text-sm font-bold transition ${packingMode === "shared" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
                 >
                   Shared
                 </button>
                 <button
                   onClick={() => setPackingMode("personal")}
-                  className={`px-3 py-1.5 rounded-md text-sm font-bold transition-all ${packingMode === "personal" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
+                  className={`px-3 py-1.5 rounded-md text-sm font-bold transition ${packingMode === "personal" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
                 >
                   Personal
                 </button>
@@ -1039,19 +1042,19 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               {/* NEW BUTTONS */}
               <button
                 onClick={() => { loadProfileTemplates(); setShowImportDialog(true); }}
-                className="px-4 py-2 border border-stone-200 text-stone-600 rounded-full hover:bg-stone-50 text-sm font-bold transition-all flex items-center gap-2"
+                className="px-4 py-2 border border-stone-200 text-stone-600 rounded-full hover:bg-stone-50 text-sm font-bold transition flex items-center gap-2"
               >
                 <DownloadSimpleIcon weight="bold" size={16} /> Import Preset
               </button>
               <button
                 onClick={() => { loadProfileTemplates(); setShowExportDialog(true); }}
-                className="px-4 py-2 border border-stone-200 text-stone-600 rounded-full hover:bg-stone-50 text-sm font-bold transition-all flex items-center gap-2"
+                className="px-4 py-2 border border-stone-200 text-stone-600 rounded-full hover:bg-stone-50 text-sm font-bold transition flex items-center gap-2"
               >
                 <FileTextIcon size={16} /> Save as Preset
               </button>
               <button
                 onClick={() => setShowPackingDialog(true)}
-                className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+                className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-md hover:shadow-lg transition flex items-center gap-2"
               >
                 <PlusIcon weight="bold" size={18} /> Add Item
               </button>

@@ -11,7 +11,7 @@ export default function TripHeader({ trip, onBack, onEdit }: { trip: TripData; o
     <div data-trip-header className="group relative h-[40vh] min-h-[300px] w-full md:h-[50vh]">
       <button
         onClick={onBack}
-        className="absolute top-6 left-6 z-20 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm hover:bg-white transition-all text-sm font-bold text-stone-800 flex items-center gap-2"
+        className="absolute top-6 left-6 z-20 px-4 py-2 bg-white/90 backdrop-blur-md rounded-full shadow-sm hover:bg-white transition text-sm font-bold text-stone-800 flex items-center gap-2"
       >
         <CaretLeftIcon size={16} /> All Journeys
       </button>

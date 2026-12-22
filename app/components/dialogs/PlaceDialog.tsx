@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { notify } from "../shared/Notices";
 import { 
   PhotoSuggestion, PlaceType, PlaceFormData, PlaceDialogProps 
 } from "../../types"; 
@@ -64,7 +65,7 @@ export default function PlaceDialog({
         setFormData(previous => ({ ...previous, imageUrl: compressedBase64, imageCredit: null }));
       } catch (err) {
         console.error("Image compression failed", err);
-        alert("Failed to load image. Please try another.");
+        notify("That image couldn't be loaded. Try a different photo.", "problem");
       }
     }
   };

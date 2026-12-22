@@ -274,7 +274,7 @@ export default function DayMinimap({
                       onPinClick(p.numericId);
                     }
                   }}
-                className="rounded-full flex items-center justify-center text-white font-bold shadow-md border-2 border-white transition-all hover:scale-125 cursor-help"
+                className="rounded-full flex items-center justify-center text-white font-bold shadow-md border-2 border-white transition hover:scale-125 cursor-help"
                 style={{ 
                   backgroundColor: pinColor, 
                   width: isHotel ? '22px' : '20px', 

@@ -64,7 +64,7 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
           </span>
         <button
           onClick={() => setShowAddDialog(true)}
-          className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+          className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
         >
           <PlusIcon weight="bold" size={16} />
           Add Photo

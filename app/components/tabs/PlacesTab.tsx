@@ -1,4 +1,5 @@
 import { auth } from "../../../firebase";   
+import { askToConfirm } from "../shared/Notices";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { PlaceCard } from "../../components/cards";
 import {
@@ -17,7 +18,7 @@ import { PlusIcon } from "@phosphor-icons/react";
 import PhotoCredit from "../shared/PhotoCredit";
 import { storage } from "../../../firebaseStore";
 
-// ⭐ 1. Import Mapbox and the Google API Loader for Geocoding
+// 1. Import Mapbox and the Google API Loader for Geocoding
 import MapboxMap, { Marker, Popup } from 'react-map-gl/mapbox';
 import { useJsApiLoader } from '@react-google-maps/api';
 import { mapLibraries } from "../../helpers/helpers";
@@ -96,7 +97,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
     const unsubscribe = storage.subscribeToList(
       `place:${tripId}:`, 
       (newPlaces: StoredPlace[]) => {
-        // ⭐ FIX: Explicitly type the Map keys and values
+        // Explicitly type the Map keys and values
         const uniquePlacesMap = new Map<number | string, StoredPlace>();
         
         newPlaces.forEach((p) => {
@@ -105,7 +106,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
           uniquePlacesMap.set(p.id, p);
         });
 
-        // ⭐ FIX: Tell TS that this array contains StoredPlaces
+        // Tell TS that this array contains StoredPlaces
         const deduplicated = Array.from(uniquePlacesMap.values()) as StoredPlace[];
         
         // Removed the 'any' casts here too since we fixed the type above!
@@ -217,7 +218,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
   };
 
   const deletePlace = async (placeId: number, category?: PlaceType) => {
-    if (!confirm("Delete this place?")) return;
+    if (!await askToConfirm({ title: "Delete this place?", message: "It will also be taken off the itinerary.", confirmLabel: "Delete" })) return;
     await removeFromItineraryBySource(tripId, `place:${placeId}`);
     
     if (category) await deleteKey(`place:${tripId}:${category}:${placeId}`);
@@ -280,7 +281,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
         </div>
         <button
           onClick={() => setShowAddDialog(true)}
-          className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center justify-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition-all whitespace-nowrap"
+          className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center justify-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition whitespace-nowrap"
         >
           <PlusIcon weight="bold" size={18} /> Add Place
         </button>
@@ -294,7 +295,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
             <span className="text-xs font-bold text-stone-400 uppercase tracking-widest mr-2">Region:</span>
             <button
               onClick={() => setActiveLocationPath([])}
-              className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border ${
+              className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition border ${
                 activeLocationPath.length === 0
                   ? "bg-stone-800 text-white border-stone-800 shadow-md"
                   : "bg-stone-50 text-stone-600 border-stone-200 hover:border-stone-300 hover:bg-stone-100"
@@ -306,7 +307,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
               <button
                 key={loc}
                 onClick={() => setActiveLocationPath([loc])}
-                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border ${
+                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition border ${
                   activeLocationPath[0] === loc
                     ? "bg-stone-800 text-white border-stone-800 shadow-md"
                     : "bg-stone-50 text-stone-600 border-stone-200 hover:border-stone-300 hover:bg-stone-100"
@@ -328,7 +329,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
               <span className="text-xs font-bold text-stone-400 uppercase tracking-widest mr-2">Area:</span>
               <button
                 onClick={() => setActiveLocationPath(activeLocationPath.slice(0, depth + 1))}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all border ${
+                className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition border ${
                   activeLocationPath.length === depth + 1
                     ? "bg-stone-600 text-white border-stone-600 shadow-sm"
                     : "bg-white text-stone-500 border-stone-200 hover:border-stone-300 hover:bg-stone-50"
@@ -344,7 +345,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
                     newPath.push(subLoc);
                     setActiveLocationPath(newPath);
                   }}
-                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition-all border ${
+                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition border ${
                     activeLocationPath[depth + 1] === subLoc
                       ? "bg-stone-600 text-white border-stone-600 shadow-sm"
                       : "bg-white text-stone-500 border-stone-200 hover:border-stone-300 hover:bg-stone-50"
@@ -364,7 +365,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
           <button
             key={cat.id}
             onClick={() => setActiveCategory(cat.id)}
-            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all border ${
+            className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap transition border ${
               activeCategory === cat.id
                 ? "bg-stone-900 text-white border-stone-900 shadow-md"
                 : "bg-white text-stone-500 border-stone-200 hover:border-stone-400 hover:text-stone-900"
@@ -378,13 +379,13 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
       <div className="flex bg-stone-100 p-1 rounded-xl w-fit self-end mb-6">
         <button 
           onClick={() => setViewMode('grid')}
-          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'grid' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${viewMode === 'grid' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}
         >
           Grid
         </button>
         <button 
           onClick={() => setViewMode('map')}
-          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === 'map' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}
+          className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${viewMode === 'map' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}
         >
           Map
         </button>
@@ -400,7 +401,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
         </div>
       ) : viewMode === 'map' ? (
         
-        /* ⭐ Mapbox View Rendering */
+        /* Mapbox View Rendering */
         <div className="h-[600px] w-full rounded-2xl overflow-hidden border border-stone-200 shadow-sm relative bg-[#f8f9fa] flex items-center justify-center">
           {!isLoaded ? (
             <p className="text-stone-400 font-medium">Loading Map...</p>
@@ -481,10 +482,10 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
                           EDIT
                         </button>
                         <a 
-                          href={selectedPlace.googleMapsUrl || `http://googleusercontent.com/maps.google.com/?q=${encodeURIComponent(selectedPlace.address)}`}
+                          href={selectedPlace.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedPlace.address)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs font-bold text-indigo-500 hover:text-indigo-700 transition-colors ml-auto"
+                          className="text-xs font-bold text-rose-600 hover:text-rose-800 transition-colors ml-auto"
                         >
                           DIRECTIONS
                         </a>
@@ -568,7 +569,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
                     </div>
                     <button
                       onClick={() => handleRemoveSpecificConfirmation(conf.date, conf.item.id)}
-                      className="px-4 py-2 bg-white border border-stone-200 text-rose-600 font-bold text-xs uppercase tracking-wider rounded-lg hover:border-rose-200 hover:bg-rose-50 transition-all shadow-sm"
+                      className="px-4 py-2 bg-white border border-stone-200 text-rose-600 font-bold text-xs uppercase tracking-wider rounded-lg hover:border-rose-200 hover:bg-rose-50 transition shadow-sm"
                     >
                       Remove
                     </button>

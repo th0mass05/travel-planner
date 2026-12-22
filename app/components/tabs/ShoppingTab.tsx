@@ -93,7 +93,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
 
   const boughtCount = items.filter((i) => i.bought).length;
 
-  // 👇 GROUPING LOGIC FOR MASONRY GRID 👇
+  // GROUPING LOGIC FOR MASONRY GRID
   const groupedShopping = items.reduce((acc, item) => {
     const cat = item.category || "General";
     if (!acc[cat]) acc[cat] = [];
@@ -135,7 +135,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
     const catBought = catItems.filter(i => i.bought).length;
     
     return (
-      <div key={category} className="bg-white border border-stone-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-all">
+      <div key={category} className="bg-white border border-stone-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
          <div className="flex justify-between items-baseline mb-4 border-b border-stone-100 pb-2">
            <h4 className="font-serif text-lg text-stone-900">{category}</h4>
            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest bg-stone-50 px-2 py-1 rounded-full">
@@ -166,7 +166,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
                    {( (item.linkedPlaces && item.linkedPlaces.length > 0) || item.notes) && (
                       <div className="mt-1.5 flex flex-col gap-1.5">
                          
-                         {/* ⭐ Loop through all linked places and render a badge for each */}
+                         {/* Loop through all linked places and render a badge for each */}
                          {item.linkedPlaces && item.linkedPlaces.length > 0 && (
                            <div className="flex flex-wrap gap-1.5">
                              {item.linkedPlaces.map(place => (
@@ -230,7 +230,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
         </div>
         <button
           onClick={() => setShowAddDialog(true)}
-          className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition-all"
+          className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition"
         >
           <PlusIcon weight="bold" size={18} />
           Add Item

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { notify } from "./shared/Notices";
 import {
   ArrowSquareOutIcon,
   CameraIcon,
@@ -20,8 +21,8 @@ import { doc, getDoc, setDoc, deleteDoc } from "firebase/firestore"; // Add to f
 import { db } from "../../firebase"; // Make sure db is imported
 import { compressImage } from "../helpers/helpers"; // Adjust this path to match your folder structure
 // Local types for the Profile
-type ProfileTab = "favorites" | "templates" | "account"; // ⭐ ADDED ACCOUNT
-// ⭐ UPDATED: Items now have categories
+type ProfileTab = "favorites" | "templates" | "account";
+// Items now have categories
 export type TemplateItem = {
   category: string;
   item: string;
@@ -31,14 +32,14 @@ export type PackingTemplate = {
   id: number;
   name: string;
   items: (TemplateItem | string)[];
-  type?: "shared" | "personal"; // ⭐ NEW FIELD
+  type?: "shared" | "personal";
   createdAt: string;
 };
 
 // ... inside ProfileView component:
 
-export default function ProfileView({ onBack }: { onBack: () => void }) {
-  const [activeTab, setActiveTab] = useState<ProfileTab>("favorites");
+export default function ProfileView({ onBack, startTab = "favorites" }: { onBack: () => void; startTab?: ProfileTab }) {
+  const [activeTab, setActiveTab] = useState<ProfileTab>(startTab);
   const [favorites, setFavorites] = useState<StoredPlace[]>([]);
     const [templates, setTemplates] = useState<PackingTemplate[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +72,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
       setAccountData(prev => ({ ...prev, photoUrl: compressedBase64 }));
     } catch (err) {
       console.error("Failed to compress image:", err);
-      alert("Failed to process image. Please try another one.");
+      notify("That image couldn't be loaded. Try a different photo.", "problem");
     }
   };
   const loadProfileData = async () => {
@@ -92,7 +93,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
           name: data.name || "",
           username: data.username || "",
           email: user.email || "",
-          photoUrl: data.photoUrl || "" // ⭐ NEW
+          photoUrl: data.photoUrl || ""
         });
         setOriginalUsername(data.username || "");
       } else {
@@ -113,7 +114,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
       id: Date.now(),
       name: newTemplateName.trim(),
       items: [],
-      type: newTemplateType, // ⭐ ADDED THIS
+      type: newTemplateType,
       createdAt: new Date().toISOString()
     };
 
@@ -139,7 +140,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
     showToast("Preset deleted successfully.");
   };
 
-  // ⭐ UPDATED: Takes full PackingData from the dialog
+  // Takes full PackingData from the dialog
   const handleAddItemToTemplate = async (data: PackingData) => {
     const user = auth.currentUser;
     if (!user || !selectedTemplate) return;
@@ -208,7 +209,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
   const renderCategoryBlock = (group: { category: string, items: { name: string, originalIndex: number }[] }) => (
     <div key={group.category} className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-2">
       <div className="bg-stone-50 px-5 py-3.5 border-b border-stone-200">
-        {/* ⭐ UPDATED: Using font-serif and larger text to match admin headers */}
+        {/* Using font-serif and larger text to match admin headers */}
         <h4 className="font-serif font-bold text-stone-900 text-lg tracking-tight">
           {group.category}
         </h4>
@@ -216,13 +217,13 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
       <div className="p-2 space-y-1">
         {group.items.map((item) => (
           <div key={item.originalIndex} className="flex items-center justify-between p-3 rounded-lg hover:bg-stone-50 group/item transition-colors">
-            {/* ⭐ UPDATED: Explicitly using font-sans and adjusting weight/color */}
+            {/* Explicitly using font-sans and adjusting weight/color */}
             <span className="font-sans text-sm font-medium text-stone-700">
               {item.name}
             </span>
             <button 
               onClick={() => handleRemoveItemFromTemplate(item.originalIndex)}
-              className="text-stone-300 hover:text-red-500 opacity-0 group-hover/item:opacity-100 transition-all cursor-pointer"
+              className="text-stone-300 hover:text-red-500 opacity-0 group-hover/item:opacity-100 transition cursor-pointer"
               title="Remove item"
             >
               <TrashIcon size={16} />
@@ -269,7 +270,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
         name: accountData.name,
         username: cleanUsername,
         email: accountData.email,
-        photoUrl: accountData.photoUrl // ⭐ NEW
+        photoUrl: accountData.photoUrl
       }, { merge: true });
       // 3. Update Firebase Auth (Email & Password)
       if (accountData.email !== user.email) {
@@ -286,9 +287,10 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
     } catch (e: any) {
       setAccountSaveStatus("error");
       if (e.code === "auth/requires-recent-login") {
-        alert("For security, please log out and log back in to change your email or password.");
+        notify("For your security, log out and back in before changing your email or password.", "problem");
       } else {
-        alert(e.message);
+        console.error("Account update failed:", e);
+        notify("Your account couldn't be updated. Check your details and try again.", "problem");
       }
     }
   };
@@ -302,20 +304,20 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
 
       {/* 1. HEADER */}
       <div className="bg-white border-b border-stone-200 pt-12 pb-8 px-6 md:px-12 sticky top-0 z-30 shadow-sm">
-        {/* ⭐ UPDATED: Added flex column and center alignment classes to this wrapper */}
+        {/* Added flex column and center alignment classes to this wrapper */}
         <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
           
           {selectedTemplate ? (
             <button
               onClick={() => setSelectedTemplate(null)}
-              className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition-all text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
+              className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
             >
               <CaretLeftIcon size={14} /> Back to Presets
             </button>
           ) : (
             <button
               onClick={onBack}
-              className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition-all text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
+              className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
             >
               <CaretLeftIcon size={14} /> Back to Journeys
             </button>
@@ -335,7 +337,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
             <div className="flex justify-center gap-6 mt-8 border-b border-stone-100 w-full overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setActiveTab("favorites")}
-                className={`pb-4 flex items-center gap-2 transition-all border-b-2 whitespace-nowrap ${
+                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
                   activeTab === "favorites" ? "border-rose-500 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
@@ -344,7 +346,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
               </button>
               <button
                 onClick={() => setActiveTab("templates")}
-                className={`pb-4 flex items-center gap-2 transition-all border-b-2 whitespace-nowrap ${
+                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
                   activeTab === "templates" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
@@ -352,7 +354,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
               </button>
               <button
                 onClick={() => setActiveTab("account")}
-                className={`pb-4 flex items-center gap-2 transition-all border-b-2 whitespace-nowrap ${
+                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
                   activeTab === "account" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
@@ -376,7 +378,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
             <div className="flex justify-end">
               <button
                 onClick={() => setShowPackingDialog(true)}
-                className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+                className="px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition flex items-center gap-2"
               >
                 <PlusIcon weight="bold" size={18} /> Add Item
               </button>
@@ -483,7 +485,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
 
             <div className="bg-white p-8 rounded-2xl border border-stone-200 shadow-sm space-y-6">
               <h2 className="text-2xl font-serif text-stone-900 border-b border-stone-100 pb-4">Profile Settings</h2>
-              {/* ⭐ UPDATED: Profile Picture Section with Upload Helper */}
+              {/* Profile Picture Section with Upload Helper */}
               <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-stone-100">
                 <div className="relative w-24 h-24 rounded-full bg-stone-100 border border-stone-200 overflow-hidden flex items-center justify-center shadow-sm shrink-0 group">
                   {accountData.photoUrl ? (
@@ -551,7 +553,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                     type="text"
                     value={accountData.username}
                     onChange={(e) => setAccountData({...accountData, username: e.target.value})}
-                    className={`w-full px-4 py-2.5 bg-stone-50 border rounded-lg outline-none focus:border-stone-900 transition-all ${!originalUsername && !accountData.username ? "border-amber-300 ring-2 ring-amber-100" : "border-stone-200"}`}
+                    className={`w-full px-4 py-2.5 bg-stone-50 border rounded-lg outline-none focus:border-stone-900 transition ${!originalUsername && !accountData.username ? "border-amber-300 ring-2 ring-amber-100" : "border-stone-200"}`}
                     placeholder="e.g. unsafeminor67"
                   />
                 </div>
@@ -615,19 +617,19 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                     autoFocus
                   />
                 </div>
-                {/* ⭐ NEW: Type Toggle */}
+                {/* Type Toggle */}
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Type</label>
                   <div className="flex bg-stone-100 p-1 rounded-lg">
                     <button
                       onClick={() => setNewTemplateType("personal")}
-                      className={`px-4 py-2 rounded-md text-sm font-bold transition-all ${newTemplateType === "personal" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
+                      className={`px-4 py-2 rounded-md text-sm font-bold transition ${newTemplateType === "personal" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
                     >
                       Personal
                     </button>
                     <button
                       onClick={() => setNewTemplateType("shared")}
-                      className={`px-4 py-2 rounded-md text-sm font-bold transition-all ${newTemplateType === "shared" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
+                      className={`px-4 py-2 rounded-md text-sm font-bold transition ${newTemplateType === "shared" ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-700"}`}
                     >
                       Shared
                     </button>
@@ -649,17 +651,17 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                 <div 
                   key={template.id} 
                   onClick={() => setSelectedTemplate(template)}
-                  className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 hover:shadow-md hover:border-stone-300 transition-all cursor-pointer group flex flex-col"
+                  className="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 hover:shadow-md hover:border-stone-300 transition cursor-pointer group flex flex-col"
                 >
                   <div className="w-12 h-12 bg-stone-100 rounded-full flex items-center justify-center text-stone-400 group-hover:bg-stone-900 group-hover:text-white transition-colors mb-4">
                     <PackageIcon size={20} />
                   </div>
-                  {/* ⭐ NEW: Name and Badge Wrapper */}
+                  {/* Name and Badge Wrapper */}
                   <div className="flex items-start gap-2 mb-1">
                     <h3 className="font-serif text-xl font-bold text-stone-900">{template.name}</h3>
                     <span className={`mt-1 text-[9px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${
                       (template.type || "personal") === "shared" 
-                        ? "bg-indigo-50 text-indigo-600 border border-indigo-100" 
+                        ? "bg-amber-50 text-amber-700 border border-amber-100" 
                         : "bg-emerald-50 text-emerald-600 border border-emerald-100"
                     }`}>
                       {template.type || "personal"}

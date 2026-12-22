@@ -16,7 +16,7 @@ export default function TransportCard({
   onDelete: () => void;
 }) {
   return (
-    <div className="group bg-white border border-stone-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all relative flex flex-col h-full hover:border-stone-300">
+    <div className="group bg-white border border-stone-200 rounded-xl p-6 shadow-sm hover:shadow-md transition relative flex flex-col h-full hover:border-stone-300">
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-stone-100 flex items-center justify-center text-stone-600">

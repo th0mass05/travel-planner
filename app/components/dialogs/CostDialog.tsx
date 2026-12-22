@@ -7,17 +7,17 @@ export default function CostDialog({
   tripId,
   onClose,
   onSave,
-  showRating = false // 👈 NEW: Controls if rating shows
+  showRating = false // Controls if rating shows
 }:{
-  item:{ item:string, currentRating?: string }, // 👈 NEW: Accepts existing rating
+  item:{ item:string, currentRating?: string }, // Accepts existing rating
   tripId:number,
   showRating?: boolean,
   onClose:()=>void,
-  onSave:(cost:string, paidBy:{uid:string,amount:number}[], rating?: string)=>void // 👈 NEW: Passes rating back
+  onSave:(cost:string, paidBy:{uid:string,amount:number}[], rating?: string)=>void // Passes rating back
 }){
   const [noCost,setNoCost] = useState(false);
   const [cost,setCost]=useState("");
-  const [rating, setRating] = useState(item.currentRating || ""); // 👈 NEW: Rating state
+  const [rating, setRating] = useState(item.currentRating || ""); // Rating state
   const [members,setMembers]=useState<string[]>([]);
   const [selected,setSelected]=useState<string[]>([]);
   const [mode,setMode]=useState<"equal"|"custom">("equal");
@@ -110,7 +110,7 @@ export default function CostDialog({
                    onClick={() => setRating(String(star))}
                    onMouseEnter={() => setHoverRating(star)}
                    onMouseLeave={() => setHoverRating(0)}
-                   className={`p-1 transition-all hover:scale-110 ${
+                   className={`p-1 transition hover:scale-110 ${
                      isActive ? "text-amber-400" : "text-stone-200"
                    }`}
                  >

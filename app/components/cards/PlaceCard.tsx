@@ -41,10 +41,10 @@ export default function PlaceCard({
 
   return (
     <div
-      className={`group bg-white rounded-2xl overflow-hidden border transition-all duration-300 flex flex-col ${
+      className={`group bg-white rounded-2xl overflow-hidden border transition duration-200 ease-out flex flex-col ${
         place.visited
           ? `border-stone-200 opacity-80 hover:opacity-100`
-          : "border-stone-200 shadow-sm hover:shadow-xl hover:-translate-y-1"
+          : "border-stone-200 shadow-sm hover:shadow-lg motion-safe:hover:-translate-y-0.5"
       }`}
     >
       <div className="relative h-56 overflow-hidden bg-stone-100">
@@ -53,7 +53,7 @@ export default function PlaceCard({
           <img
             src={place.imageUrl}
             alt={place.name}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            className="w-full h-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-stone-300">
@@ -105,7 +105,7 @@ export default function PlaceCard({
 
         {/* Link to Google Maps, using a stored URL when available or a query fallback */}
         <a
-          href={place.googleMapsUrl || `http://googleusercontent.com/maps.google.com/?q=${encodeURIComponent(place.address)}`}
+          href={place.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.address)}`}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-400 mb-3 hover:text-rose-500 transition-colors cursor-pointer w-fit group/link"

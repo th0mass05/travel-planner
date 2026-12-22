@@ -1,4 +1,5 @@
 import { auth } from "../../../firebase"; 
+import { askToConfirm } from "../shared/Notices";
 import React, { useState, useEffect, useCallback, useRef} from "react";
 import {
   ExpenseDialog
@@ -69,7 +70,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
 
   // --- HELPERS ---
   const handleDeleteExpense = async (sourceKey: string) => {
-    if (!confirm("Delete this expense?")) return;
+    if (!await askToConfirm({ title: "Delete this expense?", message: "It will be removed from this trip's budget.", confirmLabel: "Delete" })) return;
     await deleteKey(sourceKey); // Uses your existing global deleteKey helper
     await loadData(); // Instantly refresh the budget
   };
@@ -153,8 +154,8 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
            newBudgetState[category].items.push({ 
              label, 
              amount: fromCents(cents),
-             id: manualData?.id,              // 👈 NEW
-             sourceKey: manualData?.sourceKey // 👈 NEW
+             id: manualData?.id,
+             sourceKey: manualData?.sourceKey
            });
         }
       };
@@ -201,7 +202,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
         list.forEach(e => {
             const cat = (e.category && newBudgetState[e.category]) ? e.category : "other";
             
-            // 👈 NEW: Construct the exact storage key so we can delete it later
+            // Construct the exact storage key so we can delete it later
             // Shared allocations are visible in My Spending; delete them in Shared Budget.
             const sourceKey = forceMine
                 ? `expense:${tripId}:user:${myUid}:${e.id}`
@@ -213,11 +214,11 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                 newBudgetState[cat].items.push({ 
                   label: e.label, 
                   amount: fromCents(cents),
-                  id: e.id,             // 👈 NEW
-                  sourceKey: sourceKey  // 👈 NEW
+                  id: e.id,
+                  sourceKey: sourceKey
                 });
             } else {
-                processItem(cat, e.label, e.amount, e.paidBy, { id: e.id, sourceKey }); // 👈 Pass to helper
+                processItem(cat, e.label, e.amount, e.paidBy, { id: e.id, sourceKey }); // Pass to helper
             }
         });
       };
@@ -262,7 +263,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
   const totalSpent = Object.values(budget).reduce((a, b) => a + b.total, 0);
   const totalRemaining = limits.total - totalSpent;
 
-  // ✅ FIXED CALCULATION LOGIC
+  // CALCULATION LOGIC
   // 1. Iterate over known budget categories (accommodation, travel, etc) NOT 'limits' keys
   // 2. Force Number() on every value to prevent string concatenation bug
   const subLimitsTotal = Object.keys(budget).reduce((sum, category) => {
@@ -287,7 +288,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
         <div className="flex bg-stone-100 p-1 rounded-lg">
            <button
              onClick={() => setMode("shared")}
-             className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${
+             className={`px-4 py-1.5 rounded-md text-sm font-bold transition ${
                mode === "shared" ? "bg-white shadow-sm text-stone-900" : "text-stone-400 hover:text-stone-600"
              }`}
            >
@@ -295,7 +296,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
            </button>
            <button
              onClick={() => setMode("mine")}
-             className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${
+             className={`px-4 py-1.5 rounded-md text-sm font-bold transition ${
                mode === "mine" ? "bg-white shadow-sm text-stone-900" : "text-stone-400 hover:text-stone-600"
              }`}
            >
@@ -317,11 +318,11 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
             <div className="flex justify-end gap-3">
                 <button
                   onClick={() => {
-                    // ✅ FIX: Prevent closing if limits are invalid
+                    // Prevent closing if limits are invalid
                     if (editingBudget && isOverCap) return; 
                     setEditingBudget((v) => !v);
                   }}
-                  // ✅ FIX: Visually disable the button
+                  // Visually disable the button
                   disabled={editingBudget && isOverCap}
                   className={`px-4 py-2 text-sm font-medium transition-colors ${
                     editingBudget && isOverCap 
@@ -333,7 +334,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                 </button>
                 <button
                 onClick={() => setShowExpenseDialog(true)}
-                className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+                className="px-5 py-2 bg-stone-900 text-white rounded-full hover:bg-stone-800 text-sm font-bold shadow-lg hover:shadow-xl transition flex items-center gap-2"
                 >
                 <PlusIcon weight="bold" size={16} /> Add Expense
                 </button>
@@ -374,7 +375,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                 )}
                 <div className="grid gap-4">
                     <div className={`flex justify-between items-center bg-white p-3 rounded-lg border ${
-                      // ✅ FIX: Red border if over cap
+                      // Red border if over cap
                       isOverCap ? "border-red-300 ring-1 ring-red-100" : "border-stone-200"
                       }`}>
                         <span className="font-bold text-stone-700">Total Cap</span>
@@ -383,7 +384,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                         value={limits.total || ''}
                         onChange={(e) => handleLimitChange('total', Number(e.target.value))}
                         className={`w-32 text-right outline-none font-serif text-lg ${
-                          // ✅ FIX: Red text if over cap
+                          // Red text if over cap
                           isOverCap ? "text-red-600" : ""
                         }`}
                         />
@@ -426,7 +427,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                                   <div className="flex items-center gap-3">
                                     <span className="font-mono text-stone-500">£{i.amount.toFixed(2)}</span>
                                     
-                                    {/* 👈 NEW: Delete Button (only shows on hover for manual expenses) */}
+                                    {/* Delete Button (only shows on hover for manual expenses) */}
                                     {i.sourceKey && (
                                         <button 
                                             onClick={() => handleDeleteExpense(i.sourceKey!)}

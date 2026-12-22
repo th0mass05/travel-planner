@@ -114,7 +114,7 @@ export default function TransitMinimap({ item, tripId }: { item: ItineraryItem; 
       {/* Header Overlay */}
       <div className="absolute top-0 left-0 right-0 bg-white/90 backdrop-blur-sm px-3 py-1.5 border-b border-stone-200 z-10 flex justify-between items-center pointer-events-none">
         <div className="flex items-center gap-2">
-          <Icon size={12} className={isFlight ? "text-indigo-500" : "text-rose-500"} />
+          <Icon size={12} className={isFlight ? "text-stone-500" : "text-rose-500"} />
           <span className="text-[10px] font-bold text-stone-600 uppercase tracking-wider truncate max-w-[150px]">{item.activity}</span>
         </div>
         <span className="text-[10px] font-medium text-stone-400 truncate uppercase">
@@ -126,7 +126,7 @@ export default function TransitMinimap({ item, tripId }: { item: ItineraryItem; 
         <div className="flex-1 flex items-center justify-center"><CircleNotchIcon className="animate-spin text-stone-200" size={20} /></div>
       ) : (
         <Map
-          {...viewState} // 👈 CONTROLLED VIEW: This forces the map to move
+          {...viewState} // CONTROLLED VIEW: This forces the map to move
           onMove={evt => setViewState(evt.viewState)} // Keeps it interactive if needed
           mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
           mapStyle="mapbox://styles/th0masc05/cmnj6whmn007y01sedkhwh1iu" 

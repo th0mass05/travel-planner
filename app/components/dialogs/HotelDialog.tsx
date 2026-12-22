@@ -117,7 +117,7 @@ export default function HotelDialog({ onClose, onAdd, initialData, defaultDate, 
             <PlaceInput
               id="hotel-name" ready={isLoaded} type="lodging" near={near} value={formData.name}
               onType={name => setFormData(previous => ({ ...previous, name }))} onPick={place => pickHotel(place, "name")}
-              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all"
+              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition"
               placeholder="Start typing, e.g. Grand Hyatt Tokyo"
             />
           </div>
@@ -127,7 +127,7 @@ export default function HotelDialog({ onClose, onAdd, initialData, defaultDate, 
             <PlaceInput
               id="hotel-address" ready={isLoaded} near={near} value={formData.address}
               onType={address => setFormData(previous => ({ ...previous, address, googleMapsUrl: "" }))} onPick={place => pickHotel(place, "address")}
-              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all"
+              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition"
               placeholder="Filled in when you pick a hotel, or type it"
             />
           </div>

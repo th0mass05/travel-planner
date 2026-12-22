@@ -6,7 +6,7 @@ import { storage } from "../../../firebaseStore";
 import { createManualExpense, manualExpenseKey, type ExpenseCategory } from "../../helpers/manualExpenses";
 
 const categories: ExpenseCategory[] = ["accommodation", "travel", "food", "shopping", "miscellaneous", "other"];
-const fieldClass = "w-full border border-stone-200 rounded-xl px-4 py-3 bg-stone-50 text-stone-900 placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition-all";
+const fieldClass = "w-full border border-stone-200 rounded-xl px-4 py-3 bg-stone-50 text-stone-900 placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition";
 const labelClass = "block text-xs font-bold uppercase tracking-wider text-stone-500 mb-2";
 
 export default function ExpenseDialog({ mode, tripId, onClose, onSave }: {
@@ -134,7 +134,7 @@ export default function ExpenseDialog({ mode, tripId, onClose, onSave }: {
               </div>
             </div>
             <div className="flex bg-stone-100 p-1 rounded-lg">
-              {(["equal", "custom"] as const).map(value => <button key={value} type="button" aria-pressed={splitMode === value} onClick={() => setSplitMode(value)} className={`flex-1 px-3 py-2 rounded-md text-sm font-bold transition-all ${splitMode === value ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-900"}`}>{value === "equal" ? "Split equally" : "Custom split"}</button>)}
+              {(["equal", "custom"] as const).map(value => <button key={value} type="button" aria-pressed={splitMode === value} onClick={() => setSplitMode(value)} className={`flex-1 px-3 py-2 rounded-md text-sm font-bold transition ${splitMode === value ? "bg-white shadow-sm text-stone-900" : "text-stone-500 hover:text-stone-900"}`}>{value === "equal" ? "Split equally" : "Custom split"}</button>)}
             </div>
             {splitMode === "equal" && <p className="text-xs text-stone-500">Split between the selected people, with any spare pennies allocated in order.</p>}
             {splitMode === "custom" && selected.map(uid => <div key={uid} className="flex items-center justify-between gap-3"><label htmlFor={`expense-share-${uid}`} className="text-sm text-stone-600">{members.find(member => member.uid === uid)?.name}</label><div className="relative w-32 shrink-0"><span className="absolute left-3 top-3 text-stone-400">£</span><input id={`expense-share-${uid}`} type="number" min="0" step="0.01" inputMode="decimal" placeholder="0.00" value={custom[uid] || ""} onChange={event => setCustom(previous => ({ ...previous, [uid]: event.target.value }))} className={`${fieldClass} pl-7 text-right`} /></div></div>)}

@@ -186,7 +186,7 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
                 </div>
               </div>
             ) : (
-              <label className="flex h-32 w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 text-stone-400 transition-all focus-within:border-stone-900 hover:border-stone-400">
+              <label className="flex h-32 w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-stone-300 text-stone-400 transition focus-within:border-stone-900 hover:border-stone-400">
                 <CameraIcon size={24} className="mb-2" />
                 <span className="text-xs font-bold">Upload Cover Photo</span>
                 <input type="file" accept="image/*" className="sr-only" onChange={event => choosePhoto(event, "main")} />

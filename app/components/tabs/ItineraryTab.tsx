@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { notify } from "../shared/Notices";
 import { ClockIcon, DownloadSimpleIcon, MapPinIcon, PlusIcon } from "@phosphor-icons/react";
 import { TripData, ItineraryDay, TripSegment, ActivityData, ItineraryItem, IconType } from "@/app/types";
 import { formatDay, getDatesInRange } from "../../helpers/tripDates";
@@ -62,7 +63,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
     return () => unsubscribe();
   }, [trip.id, trip.startDate, trip.endDate]);
 
-  // ⭐ UPDATED: Returns an ARRAY of locations for overlaps
+  // Returns an ARRAY of locations for overlaps
   const getLocationsForDate = (date: string) => {
     return tripSegments.filter((s) => date >= s.startDate && date <= s.endDate);
   };
@@ -140,8 +141,8 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
       setDeleteError("Could not delete this activity. Please try again.");
     }
   };
-  const [editingActivity, setEditingActivity] = useState<ItineraryItem | null>(null); // ⭐ NEW
-  // ⭐ NEW: Handle Edit Save
+  const [editingActivity, setEditingActivity] = useState<ItineraryItem | null>(null);
+  // Handle Edit Save
   const handleEditActivity = async (updatedData: ActivityData) => {
     if (!editingActivity) return;
     
@@ -188,12 +189,12 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
       setHighlightedItemId(null);
     }, 2500); 
   };
-  // ⭐ Get ALL locations for the current day (could be 1, could be 2+)
+  // Get ALL locations for the current day (could be 1, could be 2+)
   const currentLocations = getLocationsForDate(currentDayData.date);
   // --- EXPORT TO CALENDAR ---
   const downloadICS = () => {
     if (!days || days.length === 0) {
-      alert("No itinerary items to export.");
+      notify("There's nothing in the itinerary to export yet.", "problem");
       return;
     }
 
@@ -267,7 +268,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                     <button
                         key={m}
                         onClick={() => setViewMode(m as any)}
-                        className={`px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-all ${
+                        className={`px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition ${
                             viewMode === m ? "bg-white text-stone-900 shadow-sm" : "text-stone-400 hover:text-stone-600"
                         }`}
                     >
@@ -288,7 +289,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
             {viewMode === "timeline" && (
                 <button
                 onClick={() => setShowAddDialog(true)}
-                className="ml-2 px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition-all"
+                className="ml-2 px-5 py-2.5 bg-stone-900 text-white rounded-full hover:bg-stone-800 flex items-center gap-2 text-sm font-medium shadow-lg hover:shadow-xl transition"
                 >
                 <PlusIcon weight="bold" size={16} /> Add Activity
                 </button>
@@ -300,7 +301,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
       {viewMode === "timeline" && (
         <div className="space-y-8">
           
-          {/* ⭐ FULL WIDTH HEADER SECTION: Day Navigation & Location Banner */}
+          {/* FULL WIDTH HEADER SECTION: Day Navigation & Location Banner */}
           <div className="space-y-4">
             {/* Day Navigation Pills */}
             <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar w-full">
@@ -312,7 +313,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                   <button
                     key={day.day}
                     onClick={() => setCurrentDayIndex(index)}
-                    className={`relative flex-shrink-0 px-5 py-3 rounded-xl transition-all border ${
+                    className={`relative flex-shrink-0 px-5 py-3 rounded-xl transition border ${
                       isActive
                         ? "bg-stone-900 text-white border-stone-900 shadow-md"
                         : "bg-white text-stone-500 border-stone-200 hover:border-stone-400 hover:text-stone-900"
@@ -349,7 +350,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
             </div>
           </div>
 
-          {/* ⭐ SPLIT SECTION: Itinerary Cards (Left) vs Map (Right) */}
+          {/* SPLIT SECTION: Itinerary Cards (Left) vs Map (Right) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-12 items-start relative">
             
             {/* LEFT COLUMN: Activity Cards */}
@@ -373,7 +374,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                     return (
                       <div 
                         key={item.id} 
-                        id={`itinerary-item-${item.id}`} // ⭐ NEW: Attach ID for scroll targeting
+                        id={`itinerary-item-${item.id}`} // Attach ID for scroll targeting
                         className="relative group"
                       >
                         {/* Timeline Dot */}
@@ -382,8 +383,8 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                         {/* Clickable Card Wrapper */}
                         <div 
                           onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
-                          // ⭐ NEW: Adjusted classes to include a smooth transition and a highlighted border/shadow state
-                          className={`bg-white rounded-xl p-6 border transition-all duration-700 ease-out cursor-pointer ${
+                          // Adjusted classes to include a smooth transition and a highlighted border/shadow state
+                          className={`bg-white rounded-xl p-6 border transition duration-700 ease-out cursor-pointer ${
                             isHighlighted 
                               ? "border-rose-400 shadow-[0_0_20px_rgba(251,113,133,0.3)] scale-[1.01]" // Glow effect
                               : isExpanded 
@@ -415,7 +416,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-1">
                                       <a 
                                           onClick={(e) => e.stopPropagation()} 
-                                          href={item.googleMapsUrl || `http://googleusercontent.com/maps.google.com/?q=${encodeURIComponent(`${item.activity}, ${item.location}`)}`}
+                                          href={item.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.activity}, ${item.location}`)}`}
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           className="text-stone-500 hover:text-rose-500 transition-colors text-sm font-medium flex items-center gap-1.5 w-fit group/loclink"
@@ -429,7 +430,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
 
                                     {isExpanded && (
                                       <div className="mt-4 space-y-4 animate-in fade-in zoom-in-95 duration-200">
-                                        {/* ⭐ TRIGGER THE MAP: Only if it has the transit data */}
+                                        {/* TRIGGER THE MAP: Only if it has the transit data */}
                                         
 
                                         {item.sourceId && (
@@ -464,7 +465,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                 />
               </div>
 
-              {/* ⭐ NEW: AI Pro Tip Widget */}
+              {/* AI Pro Tip Widget */}
               <ProTipWidget 
                 key={currentDayData.date}
                 dayLocations={currentDayData.items.map(i => i.location).filter(Boolean)}
@@ -491,7 +492,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                <div 
                   key={day.date} 
                   onClick={() => { setCurrentDayIndex(day.day - 1); setViewMode("timeline"); }}
-                  className="group bg-white border border-stone-200 rounded-xl hover:border-stone-400 hover:shadow-lg cursor-pointer transition-all min-h-[180px] flex flex-col relative overflow-hidden"
+                  className="group bg-white border border-stone-200 rounded-xl hover:border-stone-400 hover:shadow-lg cursor-pointer transition min-h-[180px] flex flex-col relative overflow-hidden"
                >
                   {/* Segmented Color Bar at the Top */}
                   {dayLocs.length > 0 ? (
@@ -524,7 +525,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                     {/* Items List */}
                     <div className="flex-1 space-y-2 overflow-hidden">
                         {day.items.slice(0, 4).map(i => {
-                            // ⭐ Grabs the exact icon (replaces the old colored dot logic)
+                            // Grabs the exact icon (replaces the old colored dot logic)
                             const CalIcon = iconMap[i.iconType] || ClockIcon;
                             return (
                               <div key={i.id} className="text-xs text-stone-600 truncate flex items-center gap-1.5 px-1.5 py-1 rounded hover:bg-stone-50 transition-colors">

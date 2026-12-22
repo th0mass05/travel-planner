@@ -5,11 +5,19 @@
   --foreground: #171717;
 }
 
+/* "inline" uses the font variables where the class is used. They are set on <body>, so a plain
+   :root setting could not see them and every font-serif heading fell back to the sans font. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-playfair), Georgia, serif;
+}
+
+@theme {
+  /* Starts quickly and settles gently, so things respond the moment they are touched */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,9 +34,209 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
+@layer base {
+  /* Shows where you are when moving around with the keyboard. Clicks do not show it. */
+  :where(button, a, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #1c1917;
+    outline-offset: 2px;
+  }
 
-:root {
-  --font-serif: var(--font-playfair);
+  /* A small press, so a tap or click visibly lands */
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
 }
 
+/* Entrances used by dialogs and panels: animate-in, plus fade-in, zoom-in-95 or slide-in-from-*.
+   duration-* sets how long they take. */
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translate3d(var(--enter-x, 0), var(--enter-y, 0), 0) scale(var(--enter-scale, 1));
+  }
+}
+@keyframes enter-fade {
+  from { opacity: var(--enter-opacity, 1); }
+}
 
+@layer utilities {
+  .animate-in {
+    animation: enter var(--tw-duration, 200ms) var(--ease-out) backwards;
+  }
+  .fade-in { --enter-opacity: 0; }
+  .zoom-in { --enter-scale: 0.95; --enter-opacity: 0; }
+  .zoom-in-95 { --enter-scale: 0.95; }
+  .slide-in-from-bottom-2 { --enter-y: 0.5rem; }
+  .slide-in-from-bottom-4 { --enter-y: 1rem; }
+  .slide-in-from-bottom-5 { --enter-y: 1.25rem; }
+  .slide-in-from-top-2 { --enter-y: -0.5rem; }
+  /* Without a fade, zooming in alone looks like a jump */
+  .zoom-in-95:not(.fade-in) { --enter-opacity: 0; }
+
+  .notice-enter {
+    animation: enter 300ms var(--ease-out) backwards;
+    --enter-y: 0.75rem;
+    --enter-opacity: 0;
+  }
+}
+
+/* The home page globe rests low, like a horizon, and rises to the middle when a trip is chosen */
+.globe-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(1100px, max(560px, 115vw));
+  opacity: 0.75;
+  transform: translate(-50%, -50%) translateY(26vh);
+  transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1), opacity 400ms ease;
+}
+.globe-stage.is-focused {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Globe pins: a soft shadow where the needle meets the globe, and a ripple for a trip happening now */
+.globe-pin-shadow {
+  position: absolute;
+  left: -3px;
+  top: -2px;
+  width: 11px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(60 45 35 / 0.45), transparent);
+}
+.globe-pin-pulse {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #2e9a57;
+  animation: pin-pulse 1.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+@keyframes pin-pulse {
+  from { transform: scale(0.3); opacity: 0.8; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* The account menu: a round button in the corner that grows into a card.
+   Closed, the card is clipped down to just the round avatar; opening unclips it from that corner,
+   then the name and items settle in one after another. Closing is quicker than opening. */
+.account-menu-anchor {
+  position: relative;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 10px 24px rgb(60 45 35 / 0.12)) drop-shadow(0 1px 2px rgb(60 45 35 / 0.14));
+}
+.account-menu {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 16rem;
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #ebe6de;
+  clip-path: inset(6px calc(100% - 50px) calc(100% - 50px) 6px round 22px);
+  transition: clip-path 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.account-menu.is-open {
+  clip-path: inset(0 0 0 0 round 20px);
+  transition: clip-path 360ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.account-menu-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #1c1917;
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+.account-menu-fade {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 120ms ease, transform 200ms var(--ease-out);
+}
+.account-menu-items {
+  padding-top: 6px;
+}
+.account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #44403c;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 120ms ease, transform 200ms var(--ease-out), background-color 150ms ease;
+}
+.account-menu-rule {
+  height: 1px;
+  margin: 4px 12px;
+  background: #f0ebe3;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.is-open .account-menu-fade,
+.is-open .account-menu-item,
+.is-open .account-menu-rule {
+  opacity: 1;
+  transform: none;
+}
+.is-open .account-menu-fade {
+  transition: opacity 200ms ease 70ms, transform 300ms var(--ease-out) 70ms;
+}
+.is-open .account-menu-item,
+.is-open .account-menu-rule {
+  transition:
+    opacity 220ms ease calc(110ms + var(--i) * 40ms),
+    transform 320ms var(--ease-out) calc(110ms + var(--i) * 40ms),
+    background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .account-menu-item:hover {
+    background: #f6f3ee;
+    color: #1c1917;
+  }
+}
+
+/* For people whose device asks for less motion: things fade instead of moving */
+@media (prefers-reduced-motion: reduce) {
+  .globe-pin-pulse {
+    animation: none;
+    opacity: 0.5;
+  }
+  .globe-stage {
+    transition: opacity 300ms ease;
+  }
+  .account-menu,
+  .account-menu.is-open {
+    transition: none;
+  }
+  .account-menu-fade,
+  .account-menu-item {
+    transform: none;
+  }
+  .animate-in,
+  .notice-enter {
+    animation-name: enter-fade;
+  }
+  button:not(:disabled):active {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

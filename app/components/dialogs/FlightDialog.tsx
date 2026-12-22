@@ -49,7 +49,7 @@ export default function FlightDialog({ onClose, onAdd, initialData, defaultDate,
                 type="text"
                 value={formData.airline}
                 onChange={(e) => setFormData({ ...formData, airline: e.target.value })}
-                className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all"
+                className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition"
                 placeholder="e.g. BA"
               />
             </div>
@@ -59,7 +59,7 @@ export default function FlightDialog({ onClose, onAdd, initialData, defaultDate,
                 type="text"
                 value={formData.flightNumber}
                 onChange={(e) => setFormData({ ...formData, flightNumber: e.target.value })}
-                className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all"
+                className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition"
                 placeholder="e.g. 123"
               />
             </div>

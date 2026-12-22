@@ -72,7 +72,7 @@ export const compressImage = (file: File): Promise<string> => {
       img.onload = () => {
         const canvas = document.createElement("canvas");
         
-        // ⭐ UPDATED: Increased from 800 to 1920 for clear HD banners
+        // Increased from 800 to 1920 for clear HD banners
         const MAX_WIDTH = 1920;
         const MAX_HEIGHT = 1920;
         
@@ -96,7 +96,7 @@ export const compressImage = (file: File): Promise<string> => {
         const ctx = canvas.getContext("2d");
         ctx?.drawImage(img, 0, 0, width, height);
         
-        // ⭐ UPDATED: Increased quality to 0.8 (80%) for sharper details
+        // Increased quality to 0.8 (80%) for sharper details
         const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
         resolve(dataUrl);
       };
@@ -127,7 +127,7 @@ export const uploadDualImages = async (file: File, tripId: string) => {
 };
 
 
-// ⭐ NEW: Remove from Itinerary if Unconfirmed/Deleted
+// Remove from Itinerary if Unconfirmed/Deleted
 export const removeFromItineraryBySource = async (tripId: number, sourceId: string) => {
   // We have to search all days because we don't know the date
   const keys = await storage.list(`itinerary:${tripId}:date:`);
@@ -150,7 +150,7 @@ export const removeFromItineraryBySource = async (tripId: number, sourceId: stri
   }
 };
 
-// ⭐ NEW: Update Itinerary if Place is Modified
+// Update Itinerary if Place is Modified
 export const updateItineraryBySource = async (tripId: number, sourceId: string, newName: string, newLoc: string) => {
   const keys = await storage.list(`itinerary:${tripId}:date:`);
   if (!keys || !keys.keys) return;

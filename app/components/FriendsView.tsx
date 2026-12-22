@@ -160,7 +160,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
     const user = auth.currentUser;
     if (!user || !hasUsername) return;
 
-    // ⭐ Using onSnapshot for real-time updates (replaces loadFriends)
+    // Using onSnapshot for real-time updates (replaces loadFriends)
     const unsub = onSnapshot(collection(db, "users", user.uid, "friends"), (snap) => {
       const friendsList: FriendData[] = [];
       snap.forEach(doc => {
@@ -188,7 +188,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
           </p>
           <button 
             onClick={onBack}
-            className="w-full py-4 bg-stone-900 text-white font-bold rounded-xl hover:bg-stone-800 transition-all shadow-md"
+            className="w-full py-4 bg-stone-900 text-white font-bold rounded-xl hover:bg-stone-800 transition shadow-md"
           >
             Go to Account Settings
           </button>
@@ -215,7 +215,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
         <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
           <button
             onClick={() => viewingFriend ? setViewingFriend(null) : onBack()}
-            className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition-all text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
+            className="mb-6 px-4 py-2 bg-stone-100 rounded-full hover:bg-stone-200 transition text-xs font-bold text-stone-600 flex items-center gap-2 uppercase tracking-wider w-fit mx-auto"
           >
             <CaretLeftIcon size={14} /> {viewingFriend ? "Back to Friends" : "Home"}
           </button>
@@ -228,7 +228,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
             <div className="flex justify-center gap-6 mt-8 border-b border-stone-100 w-full overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setActiveTab("list")}
-                className={`pb-4 flex items-center gap-2 transition-all border-b-2 whitespace-nowrap ${
+                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
                   activeTab === "list" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
@@ -236,7 +236,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
               </button>
               <button
                 onClick={() => setActiveTab("search")}
-                className={`pb-4 flex items-center gap-2 transition-all border-b-2 whitespace-nowrap ${
+                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
                   activeTab === "search" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >

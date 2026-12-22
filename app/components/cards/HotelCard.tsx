@@ -16,7 +16,7 @@ export default function HotelCard({
   onDelete: () => void;
 }) {
   return (
-    <div className="group bg-white border border-stone-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all relative flex flex-col h-full hover:border-stone-300">
+    <div className="group bg-white border border-stone-200 rounded-xl p-6 shadow-sm hover:shadow-md transition relative flex flex-col h-full hover:border-stone-300">
       
       <div className="flex justify-between items-start mb-4">
         <div className="flex items-center gap-3">

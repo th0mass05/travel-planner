@@ -52,7 +52,7 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
                   onChange={handleImageUpload}
                   className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                 />
-                <div className={`w-full border border-dashed rounded-xl p-4 flex flex-col items-center justify-center text-center transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-stone-900 peer-focus-visible:ring-offset-2 ${
+                <div className={`w-full border border-dashed rounded-xl p-4 flex flex-col items-center justify-center text-center transition peer-focus-visible:ring-2 peer-focus-visible:ring-stone-900 peer-focus-visible:ring-offset-2 ${
                     formData.url ? "border-stone-300 bg-stone-50" : "border-stone-200 bg-stone-50 group-hover:border-stone-400"
                 }`}>
                     {formData.url ? (
@@ -74,7 +74,7 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
               type="text"
               value={formData.caption}
               onChange={(e) => setFormData({ ...formData, caption: e.target.value })}
-              className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition-all"
+              className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition"
               placeholder="What's happening?"
             />
           </div>
@@ -87,7 +87,7 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
                 type="date"
                 value={formData.date}
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                className="w-full min-w-0 px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition-all"
+                className="w-full min-w-0 px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition"
               />
             </div>
             <div>
@@ -97,7 +97,7 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
                 type="text"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition-all"
+                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition"
                 placeholder="Where?"
               />
             </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowsClockwiseIcon, SparkleIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, LightbulbIcon } from "@phosphor-icons/react";
 import { doc, setDoc, collection, query, where, getDocs, onSnapshot } from "firebase/firestore";
 import { auth, db } from "../../../firebase";
 
@@ -92,37 +92,33 @@ export default function ProTipWidget({ dayLocations, city, tripId, dayDate }: an
   if (!loading && !tip) return null;
 
   return (
-    <div className="mt-4 bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100 rounded-xl p-5 shadow-sm relative overflow-hidden group">
-      
-      <div className="absolute -top-4 -right-4 text-indigo-100 opacity-50 pointer-events-none">
-        <SparkleIcon size={80} />
-      </div>
-
-      <div className="relative z-10">
+    <div className="mt-4 rounded-xl border border-[#e8dfcc] bg-[#fbf7ee] p-5 border-l-4 border-l-rose-300">
+      <div>
         <div className="flex items-center justify-between mb-2">
-          <h4 className="text-xs font-bold uppercase tracking-widest text-indigo-600 flex items-center gap-1.5">
-            <SparkleIcon size={14} /> Daily Insight
+          <h4 className="text-sm font-serif text-stone-900 flex items-center gap-1.5">
+            <LightbulbIcon size={16} className="text-rose-500" /> Tip for today
           </h4>
           
           {/*  3. REFRESH BUTTON */}
           <button 
             onClick={fetchNewTipFromAI}
             disabled={loading}
-            className="text-indigo-400 hover:text-indigo-700 transition-colors p-1 rounded-md hover:bg-indigo-100/50"
-            title="Generate a new tip"
+            className="text-stone-400 hover:text-stone-800 transition-colors p-1 rounded-md hover:bg-stone-900/5 disabled:cursor-wait"
+            title="Get a different tip"
+            aria-label="Get a different tip"
           >
-            <ArrowsClockwiseIcon size={14} className={loading ? "animate-spin text-indigo-300" : ""} />
+            <ArrowsClockwiseIcon size={14} className={loading ? "animate-spin text-stone-300" : ""} />
           </button>
         </div>
         
         {loading ? (
           <div className="animate-pulse flex flex-col gap-2">
-            <div className="h-4 bg-indigo-200/50 rounded w-3/4"></div>
-            <div className="h-4 bg-indigo-200/50 rounded w-full"></div>
-            <div className="h-4 bg-indigo-200/50 rounded w-5/6"></div>
+            <div className="h-4 bg-stone-200/70 rounded w-3/4"></div>
+            <div className="h-4 bg-stone-200/70 rounded w-full"></div>
+            <div className="h-4 bg-stone-200/70 rounded w-5/6"></div>
           </div>
         ) : (
-          <p className="text-sm text-stone-700 leading-relaxed font-medium whitespace-pre-wrap">
+          <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap">
             {tip?.replace(/\*\*/g, "")}
           </p>
         )}

@@ -1,12 +1,17 @@
 "use client";
 import { useRouter } from "next/navigation";
+import TripGlobe from "./components/shared/TripGlobe";
+import Reveal from "./components/shared/Reveal";
+import AccountMenu from "./components/shared/AccountMenu";
+import { findTripPlace, googleGeocode, needsPlace, placeKey } from "./helpers/globe";
+import { askToConfirm, notify } from "./components/shared/Notices";
 import ProfileView from "./components/ProfileView"; 
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../firebase";   
 import { signOut } from "firebase/auth";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";   
-import { doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
+import { doc, getDoc, onSnapshot } from "firebase/firestore";
 import useUserName from "./hooks/useUserName";
 import CreatorBadge from "./hooks/CreatorBadge";
 import { formatDistanceToNow } from "date-fns";
@@ -66,7 +71,6 @@ import {
   CameraIcon,
   CarIcon,
   CaretLeftIcon,
-  CheckCircleIcon,
   CheckIcon,
   ClockIcon,
   DownloadSimpleIcon,
@@ -84,7 +88,6 @@ import {
   TrainIcon,
   TrashIcon,
   TreeIcon,
-  UsersIcon,
   WalletIcon,
   WineIcon,
   XCircleIcon,
@@ -109,12 +112,75 @@ export default function TravelJournal() {
   const [currentView, setCurrentView] = useState("home");
   const [selectedTrip, setSelectedTrip] = useState<TripData | null>(null);
   const [trips, setTrips] = useState<TripData[]>([]);
-  const [nameSaveStatus, setNameSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [account, setAccount] = useState({ email: "", photoUrl: "" });
+  const [profileTab, setProfileTab] = useState<"favorites" | "account">("favorites");
   const [toastMsg, setToastMsg] = useState("");
   
   const [loading, setLoading] = useState(true);
   const handleLogout = async () => {
     await signOut(auth);
+  };
+
+  // --- THE GLOBE: where each trip is, and the journey into and out of a trip ---
+  const { isLoaded: mapsReady } = useJsApiLoader({
+    id: "google-map-script",
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
+    libraries: mapLibraries,
+  });
+  // Each trip is looked up once, then saved, and again only if its first stop, name or country changes
+  const lookedUp = useRef(new Set<string>());
+  useEffect(() => {
+    if (!mapsReady) return;
+    for (const trip of trips.filter(needsPlace)) {
+      const query = placeKey(trip);
+      if (lookedUp.current.has(`${trip.id}:${query}`)) continue;
+      lookedUp.current.add(`${trip.id}:${query}`);
+      findTripPlace(trip, googleGeocode).then(async point => {
+        if (!point) return;
+        const globe = { ...point, query };
+        setTrips(previous => previous.map(entry => entry.id === trip.id ? { ...entry, globe } : entry));
+        await storage.updateMany([{ key: `trip:${trip.id}`, value: { globe } }]);
+      }).catch(issue => console.warn("Could not save where this trip is on the globe", issue));
+    }
+  }, [mapsReady, trips]);
+
+  // leaving: the page fades and the globe turns to the trip. opening: the trip grows out of its pin.
+  // closing: the trip shrinks back into its pin, then the journeys return.
+  const [journey, setJourney] = useState<{ trip: TripData; phase: "leaving" | "opening" | "closing" } | null>(null);
+  const lessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const openTrip = (trip: TripData) => {
+    if (journey) return;
+    if (!trip.globe || lessMotion()) {
+      window.scrollTo(0, 0);
+      setSelectedTrip(trip);
+      setCurrentView("trip");
+      return;
+    }
+    setJourney({ trip, phase: "leaving" });
+  };
+  const arrive = () => {
+    if (journey?.phase !== "leaving") return;
+    window.scrollTo(0, 0);
+    setSelectedTrip(journey.trip);
+    setCurrentView("trip");
+    setJourney({ ...journey, phase: "opening" });
+  };
+  const closeTrip = (latest: TripData) => {
+    setTrips(previous => previous.map(trip => trip.id === latest.id ? latest : trip));
+    if (!latest.globe || lessMotion() || journey) {
+      setJourney(null);
+      setCurrentView("home");
+      setSelectedTrip(null);
+      return;
+    }
+    setJourney({ trip: latest, phase: "closing" });
+  };
+  const finishJourney = () => {
+    if (journey?.phase === "closing") {
+      setCurrentView("home");
+      setSelectedTrip(null);
+    }
+    setJourney(null);
   };
 
   // SINGLE AUTH LISTENER (this handles redirect + loading trips)
@@ -140,6 +206,9 @@ export default function TravelJournal() {
         const snap = await getDoc(doc(db, "users", user.uid));
         if (snap.exists()) {
           setDisplayName(snap.data().name || "");
+          setAccount({ email: user.email || "", photoUrl: snap.data().photoUrl || "" });
+        } else {
+          setAccount({ email: user.email || "", photoUrl: "" });
         }
       } catch (e) {
         console.error("Failed to load display name", e);
@@ -258,7 +327,7 @@ export default function TravelJournal() {
       Object.assign(trip, photos);
     } catch (issue) {
       console.error("The trip was created, but its photo could not be saved", issue);
-      alert("Your journey was created, but its photo could not be saved. You can add it again from Edit.");
+      notify("Your journey was created, but its photo couldn't be saved. You can add it again from Edit.", "problem");
     }
 
 
@@ -274,7 +343,7 @@ export default function TravelJournal() {
     const user = auth.currentUser;
     if (!user) return;
 
-    const confirmed = confirm("Delete this trip? This cannot be undone.");
+    const confirmed = await askToConfirm({ title: "Delete this trip?", message: "This can't be undone.", confirmLabel: "Delete trip" });
     if (!confirmed) return;
 
     try {
@@ -291,100 +360,32 @@ export default function TravelJournal() {
 
     } catch (err) {
       console.error("Delete trip failed:", err);
+      notify("The trip couldn't be deleted. Please try again.", "problem");
     }
   };
 
 
 
+  let view: React.ReactNode = null;
   if (currentView === "home") {
-    return (
-      <div className="[&_button]:cursor-pointer">
+    view = (
+      <div className={`relative z-[1] [&_button]:cursor-pointer ${journey?.phase === "leaving" ? "pointer-events-none opacity-0 transition-opacity duration-200" : "animate-in fade-in duration-300"}`}>
         
-      {/* Logout button top right */}
-      {/* GLOBAL TOP NAVIGATION */}
-      <div className="flex justify-between items-center p-4 max-w-7xl mx-auto w-full">
-        
-        {/* LEFT SIDE: Friends */}
-        <div>
-          <button
-            onClick={() => setCurrentView("friends")}
-            className="flex items-center gap-2 px-4 py-2 bg-white text-stone-700 rounded-lg hover:bg-stone-50 text-sm font-bold uppercase tracking-wider transition-all border border-stone-200 shadow-sm"
-          >
-            <UsersIcon size={16} className="text-indigo-500" /> Friends
-          </button>
-        </div>
-
-        {/* RIGHT SIDE: User Controls */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-white rounded-lg border border-stone-200 p-1 pr-2 shadow-sm hidden sm:flex">
-            <div className="relative">
-              <input
-                value={displayName}
-                onChange={(e) => {
-                  setDisplayName(e.target.value);
-                  setNameSaveStatus("idle");
-                }}
-                placeholder="Your name"
-                className="px-3 py-1.5 outline-none text-sm w-40 font-medium"
-              />
-              {nameSaveStatus === "saved" && (
-                <span className="absolute right-2 top-1.5 text-emerald-500 animate-in fade-in zoom-in">
-                  <CheckCircleIcon size={16} />
-                </span>
-              )}
-            </div>
-            
-            <button
-              onClick={async () => {
-                // ... keep your existing save name logic here ...
-                const user = auth.currentUser;
-                if (!user) return;
-                setNameSaveStatus("saving");
-                try {
-                  await setDoc(doc(db, "users", user.uid), {
-                    email: user.email,
-                    name: displayName,
-                  }, { merge: true });
-                  setNameSaveStatus("saved");
-                  setTimeout(() => setNameSaveStatus("idle"), 3000);
-                } catch (e) {
-                  console.error("Failed to save name", e);
-                  setNameSaveStatus("idle");
-                }
-              }}
-              className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded transition-all ${
-                nameSaveStatus === "saved" 
-                  ? "bg-emerald-50 text-emerald-700" 
-                  : "bg-stone-900 text-white hover:bg-stone-800"
-              }`}
-            >
-              {nameSaveStatus === "saving" ? "..." : nameSaveStatus === "saved" ? "Saved" : "Save"}
-            </button>
-          </div>
-
-          <button
-            onClick={() => setCurrentView("profile")}
-            className="px-4 py-2 bg-white text-stone-700 rounded-lg hover:bg-stone-50 text-sm font-bold uppercase tracking-wider border border-stone-200 shadow-sm transition-all"
-          >
-            Profile
-          </button>
-
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 bg-stone-100 text-stone-500 rounded-lg hover:bg-stone-200 hover:text-stone-900 text-sm font-bold uppercase tracking-wider transition-all"
-          >
-            Log out
-          </button>
-        </div>
+      {/* The account menu, top left */}
+      <div className="mx-auto w-full max-w-7xl p-4">
+        <AccountMenu
+          name={displayName} email={account.email} photoUrl={account.photoUrl}
+          onFriends={() => setCurrentView("friends")}
+          onProfile={() => { setProfileTab("favorites"); setCurrentView("profile"); }}
+          onSettings={() => { setProfileTab("account"); setCurrentView("profile"); }}
+          onLogout={handleLogout}
+        />
       </div>
 
       <HomePage
         trips={trips}
         loading={loading}
-        onSelectTrip={(trip: TripData) => {
-          setSelectedTrip(trip);
-          setCurrentView("trip");
-        }}
+        onSelectTrip={openTrip}
         onCreateTrip={createTrip}
         onUpdateTrip={updateTrip}
         onDeleteTrip={deleteTrip}
@@ -395,28 +396,34 @@ export default function TravelJournal() {
 
       </div>
     );
-  }
-
-  if (currentView === "trip" && selectedTrip) {
-    return (
-      <TripView
-        trip={selectedTrip}
-        onBack={latest => {
-          setTrips(previous => previous.map(trip => trip.id === latest.id ? latest : trip));
-          setCurrentView("home");
-          setSelectedTrip(null);
-        }}
-      />
+  } else if (currentView === "trip" && selectedTrip) {
+    view = (
+      <Reveal phase={journey?.phase} onDone={finishJourney}>
+        <TripView trip={selectedTrip} onBack={closeTrip} />
+      </Reveal>
     );
-  }
-  if (currentView === "profile") {
-    return <ProfileView onBack={() => setCurrentView("home")} />;
-  }
-  if (currentView === "friends") {
-    return <FriendsView onBack={() => setCurrentView("home")} />;
+  } else if (currentView === "profile") {
+    view = <ProfileView startTab={profileTab} onBack={() => setCurrentView("home")} />;
+  } else if (currentView === "friends") {
+    view = <FriendsView onBack={() => setCurrentView("home")} />;
   }
 
-  return null;
+  const focus = journey?.trip.globe ? { id: journey.trip.id, ...journey.trip.globe } : null;
+  return (
+    <>
+      {(currentView === "home" || journey) && (
+        <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#FDFCF8]">
+          <div className={`globe-stage ${journey ? "is-focused" : ""}`}>
+            <TripGlobe
+              markers={trips.flatMap(trip => trip.globe && !trip.isPendingInvite ? [{ id: trip.id, status: tripStatus(trip), ...trip.globe }] : [])}
+              focus={focus} instant={journey?.phase === "closing"} onArrived={arrive}
+            />
+          </div>
+        </div>
+      )}
+      {view}
+    </>
+  );
 }
 
 function HomePage({
@@ -467,7 +474,7 @@ function HomePage({
   
 
   return (
-    <div className="min-h-screen bg-[#FDFCF8] font-sans selection:bg-rose-100 flex flex-col">
+    <div className="min-h-screen font-sans selection:bg-rose-100 flex flex-col">
       {/* 1. Load Google Fonts */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
@@ -477,9 +484,9 @@ function HomePage({
       `}</style>
 
       {/* 2. Hero Section - COMPACT VERSION */}
-      <div className="relative border-b border-stone-200 bg-white pt-10 pb-8 px-8 overflow-hidden shrink-0">
+      <div className="relative pt-10 pb-8 px-8 overflow-hidden shrink-0">
         {/* Decorative background element */}
-        <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-rose-400 via-orange-300 to-blue-400" />
+        <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-rose-400 via-orange-300 to-amber-200" />
         
         <div className="max-w-7xl mx-auto flex justify-between items-start mb-6 relative z-20">
         {/* Top Left: Friends Button */}
@@ -502,7 +509,7 @@ function HomePage({
              
              <button
               onClick={openCreate}
-              className="group relative inline-flex items-center gap-2 px-6 py-3 bg-stone-900 text-white rounded-full hover:bg-stone-800 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-sm font-medium tracking-wide"
+              className="group relative inline-flex items-center gap-2 px-6 py-3 bg-stone-900 text-white rounded-full hover:bg-stone-800 transition shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-sm font-medium tracking-wide"
             >
               <PlusIcon weight="bold" size={18} className="text-rose-200" /> 
               <span>Start New Journey</span>
@@ -527,7 +534,7 @@ function HomePage({
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-all ${
+                className={`px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition ${
                   filter === f
                     ? "bg-white text-stone-900 shadow-sm"
                     : "text-stone-400 hover:text-stone-700 hover:bg-stone-200/50"
@@ -539,7 +546,7 @@ function HomePage({
 
             <button
                onClick={() => setFilter("invited")}
-               className={`px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition-all flex items-center gap-2 ${
+               className={`px-4 py-1.5 rounded-md text-xs font-bold uppercase tracking-wide transition flex items-center gap-2 ${
                  filter === "invited"
                     ? "bg-white text-stone-900 shadow-sm"
                     : "text-stone-400 hover:text-stone-700 hover:bg-stone-200/50"
@@ -771,7 +778,7 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
                     <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`group flex items-center gap-2 py-4 border-b-2 transition-all whitespace-nowrap ${
+                    className={`group flex items-center gap-2 py-4 border-b-2 transition whitespace-nowrap ${
                         isActive
                         ? "border-stone-900 text-stone-900"
                         : "border-transparent text-stone-400 hover:text-stone-600 hover:border-stone-200"

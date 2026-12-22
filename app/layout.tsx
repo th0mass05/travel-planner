@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NoticeHost from "./components/shared/Notices";
 import { Geist, Geist_Mono, Playfair_Display, Special_Elite } from "next/font/google";
 import "./globals.css";
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -14,7 +15,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// ✅ MOVED THIS UP: It must be defined before RootLayout uses it!
+// MOVED THIS UP: It must be defined before RootLayout uses it!
 const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
@@ -40,7 +41,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${specialElite.variable} antialiased font-sans text-gray-900`}>
-        <IconProvider>{children}</IconProvider>
+        <IconProvider>{children}<NoticeHost /></IconProvider>
       </body>
     </html>
   );

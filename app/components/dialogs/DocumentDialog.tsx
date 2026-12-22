@@ -76,7 +76,7 @@ export default function DocumentDialog({ onClose, onAdd }: DocumentDialogProps) 
                 onChange={handleFileChange}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
               />
-              <div className={`w-full border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center transition-all ${
+              <div className={`w-full border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center transition ${
                   fileData ? "border-emerald-500 bg-emerald-50" : "border-stone-300 hover:border-stone-400"
               }`}>
                   {fileData ? (

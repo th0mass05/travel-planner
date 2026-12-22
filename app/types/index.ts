@@ -208,6 +208,7 @@ export type TripData = TripFormData & {
   segments?: TripSegment[];
   invites?: string[]; 
   isPendingInvite?: boolean; 
+  globe?: { lat: number; lng: number; query: string }; // Where it sits on the home page globe, and what was looked up
 };
 
 export type StoredFlight = FlightData & { 

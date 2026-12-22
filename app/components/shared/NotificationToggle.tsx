@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { notify } from "./Notices";
 import { BellIcon, BellSlashIcon } from "@phosphor-icons/react";
 import { auth } from "../../../firebase";
 import { storage } from "../../../firebaseStore";
@@ -47,7 +48,7 @@ export default function NotificationToggle({ tripId }: { tripId: number }) {
     await storage.set(`settings:${tripId}:notifications`, settings);
     
     if (newStatus) {
-      alert("You will now receive email alerts for new activities.");
+      notify("You'll now get email alerts for new activities.");
     }
   };
 

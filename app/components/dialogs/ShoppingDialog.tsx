@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { notify } from "../shared/Notices";
 import { MapPinIcon } from "@phosphor-icons/react";
 import { ShoppingData, ShoppingDialogProps } from "../../types";
 import { compressImage } from "@/app/helpers/helpers";
@@ -16,7 +17,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
         setFormData({ ...formData, imageUrl: compressedBase64 });
       } catch (err) {
         console.error("Image compression failed", err);
-        alert("Failed to load image. Please try another.");
+        notify("That image couldn't be loaded. Try a different photo.", "problem");
       }
     }
   };
@@ -38,7 +39,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
               autoFocus
               value={formData.item}
               onChange={(e) => setFormData({ ...formData, item: e.target.value })}
-              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition-all"
+              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition"
               placeholder="e.g., Vintage Camera"
             />
           </div>
@@ -49,7 +50,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
               type="text"
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all"
+              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition"
               placeholder="e.g., Souvenirs"
             />
 
@@ -79,7 +80,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
                type="url"
                value={formData.link}
                onChange={(e) => setFormData({ ...formData, link: e.target.value })}
-               className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all"
+               className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition"
                placeholder="https://..."
              />
           </div>
@@ -89,7 +90,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
               type="file"
               accept="image/*"
               onChange={handleImageUpload}
-              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:border-stone-900 outline-none file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-stone-100 file:text-stone-700 hover:file:bg-stone-200 text-sm transition-all"
+              className="w-full px-3 py-2 border border-stone-300 rounded-lg focus:border-stone-900 outline-none file:mr-4 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-stone-100 file:text-stone-700 hover:file:bg-stone-200 text-sm transition"
             />
             {formData.imageUrl && (
               <div className="mt-3">
@@ -119,7 +120,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
                            ...formData,
                            linkedPlaces: formData.linkedPlaces!.filter(p => p.id !== place.id)
                          })}
-                         className="ml-1 text-rose-400 hover:text-rose-700 hover:scale-110 transition-all outline-none"
+                         className="ml-1 text-rose-400 hover:text-rose-700 hover:scale-110 transition outline-none"
                          title="Remove store"
                        >
                          &times;
@@ -141,7 +142,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
                        setFormData({ ...formData, linkedPlaces: [...current, { id: place.id, name: place.name }] });
                      }
                    }}
-                   className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all bg-white cursor-pointer text-sm"
+                   className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition bg-white cursor-pointer text-sm"
                  >
                    <option value="" disabled>+ Add a store...</option>
                    {shoppingPlaces
@@ -164,7 +165,7 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition-all"
+              className="w-full px-4 py-2.5 border border-stone-300 rounded-lg focus:border-stone-900 outline-none transition"
               rows={2}
               placeholder="Color, size, max price..."
             />

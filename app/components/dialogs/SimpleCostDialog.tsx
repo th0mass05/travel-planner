@@ -51,7 +51,7 @@ export default function SimpleCostDialog({
               if (e.key === "Enter") handleSave();
               if (e.key === "Escape") onClose();
             }}
-            className="w-full border border-stone-300 rounded-xl pl-8 pr-4 py-3 text-2xl font-serif focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition-all placeholder:text-stone-200 text-stone-900"
+            className="w-full border border-stone-300 rounded-xl pl-8 pr-4 py-3 text-2xl font-serif focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition placeholder:text-stone-200 text-stone-900"
           />
         </div>
         {error && (

@@ -34,7 +34,7 @@ export default function Login() {
 
   
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); // 👇 ADDED: Prevents the page from refreshing on Enter
+    e.preventDefault(); // Prevents the page from refreshing on Enter
     try {
       setError("");
 

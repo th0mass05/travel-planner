@@ -121,7 +121,7 @@ for (const mode of ["mine", "shared"]) {
     const personal = { id: 2, label: "Bus", amount: 3, category: "travel" };
     const { default: BudgetTab } = loadSource("../app/components/tabs/BudgetTab.tsx", {
       react, "../../../firebase": { auth: { currentUser: { uid: "alice" } } },
-      "../../components/dialogs": { ExpenseDialog() {} }, "../../helpers/helpers": {},
+      "../../components/dialogs": { ExpenseDialog() {} }, "../../helpers/helpers": {}, "../shared/Notices": { askToConfirm: async () => true },
       "../../../firebaseStore": { storage: {
         async get() { return null; },
         async getAll(prefix) {
