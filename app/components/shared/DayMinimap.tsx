@@ -7,8 +7,9 @@ import { ItineraryDay, StoredHotel } from "../../types";
 import { storage } from "../../../firebaseStore"; 
 import { mapLibraries } from "../../helpers/helpers"; 
 import { CATEGORY_COLORS } from "../../styling/styling"; 
+import { drawnSoFar, journeyLine, legKind } from "../../helpers/dayRoute";
 
-type MapPoint = { id: string; lat: number; lng: number; name: string; type: string; isItineraryItem: boolean; numericId?: number; };
+type MapPoint = { id: string; lat: number; lng: number; name: string; type: string; isItineraryItem: boolean; numericId?: number; sourceId?: string; leg?: "departure" | "arrival"; };
 
 export default function DayMinimap({ 
   dayData, 
@@ -30,7 +31,7 @@ export default function DayMinimap({
   const mapRef = useRef<MapRef>(null);
   const [points, setPoints] = useState<MapPoint[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [animatedCoords, setAnimatedCoords] = useState<number[][]>([]);
+  const [animatedCoords, setAnimatedCoords] = useState<number[][][]>([]);
   const animationRef = useRef<number>(0);
   // Helper function to get the road path
   const getRoadPath = async (segmentPoints: MapPoint[]) => {
@@ -55,36 +56,23 @@ export default function DayMinimap({
       if (points.length < 2) return;
 
       setIsProcessing(true);
-      const masterPath: number[][] = [];
-      const stepsPerTransitSegment = 60; // Increased for a slower, smoother transit line
+      // The route is drawn as separate pieces, so a leg with no road route leaves a gap rather than a straight line
+      const pieces: number[][][] = [];
 
       for (let i = 0; i < points.length - 1; i++) {
         const start = points[i];
         const end = points[i + 1];
-        const isTransit = ['flight', 'train', 'bus', 'ferry', 'transit'].includes(end.type);
+        const kind = legKind(start, end);
 
-        if (isTransit) {
-          for (let j = 0; j <= stepsPerTransitSegment; j++) {
-            const ratio = j / stepsPerTransitSegment;
-            let lng = start.lng + (end.lng - start.lng) * ratio;
-            let lat = start.lat + (end.lat - start.lat) * ratio;
-
-            if (end.type === 'flight') {
-              const distance = Math.abs(end.lng - start.lng);
-              const arcHeight = distance * 0.2; 
-              lat += Math.sin(Math.PI * ratio) * arcHeight;
-            }
-            masterPath.push([lng, lat]);
-          }
+        if (kind === "flight" || kind === "transport") {
+          // A flight or transport confirmed in Admin: from its departure to its arrival
+          pieces.push(journeyLine(start, end, kind));
         } else {
           const segmentCoords = await getRoadPath([start, end]);
-          if (segmentCoords) {
-            masterPath.push(...segmentCoords);
-          } else {
-            masterPath.push([start.lng, start.lat], [end.lng, end.lat]);
-          }
+          if (segmentCoords?.length >= 2) pieces.push(segmentCoords);
         }
       }
+      const total = pieces.reduce((sum, piece) => sum + piece.length, 0);
 
       setIsProcessing(false);
     
@@ -96,8 +84,8 @@ export default function DayMinimap({
         // Use Math.floor because slice needs an integer
         const index = Math.floor(currentStep);
 
-        if (index <= masterPath.length) {
-          setAnimatedCoords(masterPath.slice(0, index));
+        if (index <= total) {
+          setAnimatedCoords(drawnSoFar(pieces, index));
           
           
           currentStep += speed; 
@@ -164,7 +152,7 @@ export default function DayMinimap({
             const query = item.iconType === "flight" ? `${item.location} Airport` : item.location;
             const coords = await getCoords(query);
             if (coords) {
-              routePoints.push({ id: `item-${item.id}`, ...coords, name: item.activity, type: item.iconType, isItineraryItem: true, numericId: item.id });
+              routePoints.push({ id: `item-${item.id}`, ...coords, name: item.activity, type: item.iconType, isItineraryItem: true, numericId: item.id, sourceId: item.sourceId, leg: item.leg });
             }
           }
         }
@@ -202,11 +190,11 @@ export default function DayMinimap({
   }, [points]);
 
   const animatedLineFeature = useMemo(() => {
-  if (animatedCoords.length < 2) return null;
+  if (animatedCoords.length === 0) return null;
   return {
     type: 'Feature',
     geometry: { 
-      type: 'LineString', 
+      type: 'MultiLineString', 
       coordinates: animatedCoords 
     }
   };
