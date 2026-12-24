@@ -34,18 +34,18 @@ import {
 } from "@phosphor-icons/react";
 import { flightEntries, hotelEntries, syncBookingEntries, transportEntries } from "../../helpers/bookingItinerary";
 import { storage } from "../../../firebaseStore";
+import Modal from "../shared/Modal";
+import useFirstLoad from "../../hooks/useFirstLoad";
+import TabLoading from "../shared/TabLoading";
+import MotionList from "../shared/MotionList";
 
 export default function AdminTab({ tripId }: { tripId: number }) {
+  const { loaded, done: markLoaded } = useFirstLoad(["flights", "hotels", "transport", "documents"]);
   // 1. Update ActiveSubTab type
   const [activeSubTab, setActiveSubTab] = useState<
     "members" | "flights" | "hotels" | "transport" | "packing" | "documents"
   >("flights"); // Default to members or flights, your choice
   // --- TOAST NOTIFICATION STATE ---
-  const [toastMsg, setToastMsg] = useState("");
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(""), 3000);
-  };
   // Data State
   const [flights, setFlights] = useState<StoredFlight[]>([]);
   const [hotels, setHotels] = useState<StoredHotel[]>([]);
@@ -123,7 +123,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
         createdAt: new Date().toISOString()
       };
       await storage.set(`user:${user.uid}:template:${newTemplate.id}`, newTemplate);
-      showToast("Saved as new preset in your profile!");
+      notify("Saved as new preset in your profile!");
     } else if (mode === "update" && templateId) {
       const existingSnap = await storage.get(`user:${user.uid}:template:${templateId}`);
       if (existingSnap?.value) {
@@ -143,7 +143,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
 
         existing.items = merged;
         await storage.set(`user:${user.uid}:template:${templateId}`, existing);
-        showToast("Preset updated successfully!"); 
+        notify("Preset updated successfully!"); 
       }
     }
     setShowExportDialog(false);
@@ -228,7 +228,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       const myData = mySnap.data();
       
       if (!myData?.username) {
-        showToast("Please set a username in your Profile first!");
+        notify("Please set a username in your Profile first!");
         return;
       }
       const targetSnap = await getDoc(doc(db, "users", targetUid));
@@ -256,10 +256,10 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       });
 
       setSentRequests(prev => [...prev, targetUid]);
-      showToast("Friend request sent!");
+      notify("Friend request sent!");
     } catch (e) {
       console.error(e);
-      showToast("Failed to send request.");
+      notify("Failed to send request.", "problem");
     }
   };
   const loadMembers = async () => {
@@ -324,11 +324,12 @@ export default function AdminTab({ tripId }: { tripId: number }) {
   };
   // --- LISTENERS ---
   useEffect(() => {
-    const unsubFlights = storage.subscribeToList(`flight:${tripId}:`, (items) => setFlights(items));
-    const unsubHotels = storage.subscribeToList(`hotel:${tripId}:`, (items) => setHotels(items));
-    const unsubTransport = storage.subscribeToList(`transport:${tripId}:`, (items) => setTransports(items));
+    const unsubFlights = storage.subscribeToList(`flight:${tripId}:`, (items) => { setFlights(items); markLoaded("flights"); });
+    const unsubHotels = storage.subscribeToList(`hotel:${tripId}:`, (items) => { setHotels(items); markLoaded("hotels"); });
+    const unsubTransport = storage.subscribeToList(`transport:${tripId}:`, (items) => { setTransports(items); markLoaded("transport"); });
     const unsubDocuments = storage.subscribeToList(`document:${tripId}:`, (items) => {
       setDocuments(items.sort((a: any, b: any) => b.id - a.id));
+      markLoaded("documents");
     });
 
     const user = auth.currentUser;
@@ -347,7 +348,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       unsubDocuments();
       unsubPacking();
     };
-  }, [tripId, packingMode]);
+  }, [tripId, packingMode, markLoaded]);
   const unconfirmFlight = async (flight: StoredFlight) => {
     await removeFromItineraryBySource(tripId, `flight:${flight.id}`);
     const updated = { ...flight, status: "potential" as any };
@@ -530,20 +531,21 @@ export default function AdminTab({ tripId }: { tripId: number }) {
            </span>
          </div>
          
-         <div className="space-y-3">
+         <MotionList watch={items.map(item => item.id).join()} className="space-y-3">
            {items.map((item) => (
-              <div key={item.id} className="flex items-start gap-3 group">
+              <div key={item.id} data-motion-key={item.id} className="flex items-start gap-3 group">
                  <input
                    type="checkbox"
                    checked={item.packed}
                    onChange={() => togglePacked(item)}
-                   className="mt-1 w-4 h-4 rounded border-stone-300 text-stone-900 focus:ring-stone-900 cursor-pointer"
+                   className="tick mt-1 cursor-pointer"
                  />
                  <div className="flex-1 min-w-0 pt-0.5">
-                   <p className={`text-sm font-medium transition-colors leading-snug ${
-                      item.packed ? "line-through text-stone-300" : "text-stone-700"
+                   <p className={`text-sm font-medium leading-snug transition-colors duration-200 ${
+                      item.packed ? "text-stone-300" : "text-stone-700"
                    }`}>
-                     {item.item}
+                     {/* Ticked off: a line draws through it */}
+                     <span className={`struck ${item.packed ? "is-struck" : ""}`}>{item.item}</span>
                    </p>
                  </div>
                  <button 
@@ -555,7 +557,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                  </button>
               </div>
            ))}
-         </div>
+         </MotionList>
       </div>
     );
   };
@@ -645,8 +647,10 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       notify("The cleanup stopped partway. Please try again.", "problem");
     }
   };
+  if (!loaded) return <TabLoading variant="list" />;
+
   return (
-    <div className="space-y-8">
+    <div className="loaded-in space-y-8">
       {/* HEADER */}
       <div className="border-b border-stone-100 pb-5">
         <h2 className="text-3xl font-serif text-stone-900 pb-2">Trip Administration</h2>
@@ -1153,8 +1157,8 @@ export default function AdminTab({ tripId }: { tripId: number }) {
         const compatibleTemplates = profileTemplates.filter(t => (t.type || "personal") === packingMode);
 
         return (
-          <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-in zoom-in-95 duration-200">
+          <Modal onClose={() => setShowExportDialog(false)}>
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
               <h3 className="text-2xl font-serif text-stone-900 mb-6">
                 Save as {packingMode === "shared" ? "Shared" : "Personal"} Preset
               </h3>
@@ -1221,7 +1225,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                 </button>
               </div>
             </div>
-          </div>
+          </Modal>
         );
       })()}
 
@@ -1231,8 +1235,8 @@ export default function AdminTab({ tripId }: { tripId: number }) {
         const compatibleTemplates = profileTemplates.filter(t => (t.type || "personal") === packingMode);
 
         return (
-          <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-in zoom-in-95 duration-200">
+          <Modal onClose={() => setShowImportDialog(false)}>
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
               <h3 className="text-2xl font-serif text-stone-900 mb-6">
                 Import {packingMode === "shared" ? "Shared" : "Personal"} Preset
               </h3>
@@ -1269,7 +1273,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                 Cancel
               </button>
             </div>
-          </div>
+          </Modal>
         );
       })()}
 
@@ -1337,8 +1341,8 @@ export default function AdminTab({ tripId }: { tripId: number }) {
       )}
       {/* === CUSTOM CONFIRMATION MODAL === */}
       {confirmAction && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-[200]">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200">
+        <Modal onClose={() => setConfirmAction(null)} className="z-[200]">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
             <h3 className="text-xl font-serif text-stone-900 mb-2">{confirmAction.title}</h3>
             <p className="text-stone-500 text-sm mb-6">{confirmAction.message}</p>
             <div className="flex gap-3">
@@ -1352,7 +1356,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
                 onClick={async () => {
                   await confirmAction.action();
                   setConfirmAction(null); // Close modal after action
-                  showToast("Deleted successfully"); // Optional: Give feedback
+                  notify("Deleted.");
                 }}
                 className="flex-1 px-4 py-2 bg-rose-600 text-white font-bold rounded-lg hover:bg-rose-700 transition-colors shadow-sm"
               >
@@ -1360,14 +1364,7 @@ export default function AdminTab({ tripId }: { tripId: number }) {
               </button>
             </div>
           </div>
-        </div>
-      )}
-      {/* === TOAST NOTIFICATION === */}
-      {toastMsg && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-6 py-3 rounded-full shadow-2xl z-[100] flex items-center gap-2 animate-in slide-in-from-bottom-5 fade-in font-bold text-sm whitespace-nowrap">
-          <CheckCircleIcon size={18} className="text-emerald-400" />
-          {toastMsg}
-        </div>
+        </Modal>
       )}
     </div>
   );

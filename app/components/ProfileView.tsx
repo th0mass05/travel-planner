@@ -4,7 +4,6 @@ import {
   ArrowSquareOutIcon,
   CameraIcon,
   CaretLeftIcon,
-  CheckCircleIcon,
   HeartIcon,
   MapPinIcon,
   PackageIcon,
@@ -22,6 +21,9 @@ import { db } from "../../firebase"; // Make sure db is imported
 import { compressImage } from "../helpers/helpers"; // Adjust this path to match your folder structure
 // Local types for the Profile
 type ProfileTab = "favorites" | "templates" | "account";
+import Modal from "./shared/Modal";
+import BusyLabel from "./shared/BusyLabel";
+import TabIndicator from "./shared/TabIndicator";
 // Items now have categories
 export type TemplateItem = {
   category: string;
@@ -45,12 +47,7 @@ export default function ProfileView({ onBack, startTab = "favorites" }: { onBack
   const [loading, setLoading] = useState(true);
     const [newTemplateType, setNewTemplateType] = useState<"shared" | "personal">("personal");
     const [templateToDelete, setTemplateToDelete] = useState<number | null>(null);
-  const [toastMsg, setToastMsg] = useState("");
 
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(""), 3000);
-  };
   // Template creation & view state
   const [showNewTemplate, setShowNewTemplate] = useState(false);
   const [newTemplateName, setNewTemplateName] = useState("");
@@ -137,7 +134,7 @@ export default function ProfileView({ onBack, startTab = "favorites" }: { onBack
     }
     
     setTemplateToDelete(null);
-    showToast("Preset deleted successfully.");
+    notify("Preset deleted successfully.");
   };
 
   // Takes full PackingData from the dialog
@@ -282,7 +279,7 @@ export default function ProfileView({ onBack, startTab = "favorites" }: { onBack
       }
 
       setAccountSaveStatus("idle");
-      showToast("Account updated successfully!");
+      notify("Account updated successfully!");
 
     } catch (e: any) {
       setAccountSaveStatus("error");
@@ -334,39 +331,49 @@ export default function ProfileView({ onBack, startTab = "favorites" }: { onBack
 
           {/* Hide tabs if we are deep inside a specific template */}
           {!selectedTemplate && (
-            <div className="flex justify-center gap-6 mt-8 border-b border-stone-100 w-full overflow-x-auto no-scrollbar">
+            <div className="flex justify-center mt-8 border-b border-stone-100 w-full overflow-x-auto no-scrollbar">
+            <div className="relative flex gap-6">
               <button
+                data-tab="favorites"
+                aria-current={activeTab === "favorites" ? "page" : undefined}
                 onClick={() => setActiveTab("favorites")}
-                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
-                  activeTab === "favorites" ? "border-rose-500 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
+                className={`pb-4 flex items-center gap-2 transition-colors duration-150 border-b-2 whitespace-nowrap ${
+                  activeTab === "favorites" ? "border-transparent text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
                 <HeartIcon size={18} className={activeTab === "favorites" ? "text-rose-500" : ""} /> 
                 Saved Places ({favorites.length})
               </button>
               <button
+                data-tab="templates"
+                aria-current={activeTab === "templates" ? "page" : undefined}
                 onClick={() => setActiveTab("templates")}
-                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
-                  activeTab === "templates" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
+                className={`pb-4 flex items-center gap-2 transition-colors duration-150 border-b-2 whitespace-nowrap ${
+                  activeTab === "templates" ? "border-transparent text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
                 <PackageIcon size={18} /> Packing Templates ({templates.length})
               </button>
               <button
+                data-tab="account"
+                aria-current={activeTab === "account" ? "page" : undefined}
                 onClick={() => setActiveTab("account")}
-                className={`pb-4 flex items-center gap-2 transition border-b-2 whitespace-nowrap ${
-                  activeTab === "account" ? "border-stone-900 text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
+                className={`pb-4 flex items-center gap-2 transition-colors duration-150 border-b-2 whitespace-nowrap ${
+                  activeTab === "account" ? "border-transparent text-stone-900 font-bold" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
                 Account
               </button>
+              {/* One underline slides between the tabs, rose under Saved Places */}
+              <TabIndicator active={activeTab} className={`h-0.5 ${activeTab === "favorites" ? "bg-rose-500" : "bg-stone-900"}`} />
+            </div>
             </div>
           )}
         </div>
       </div>
 
       {/* 2. CONTENT AREA */}
-      <div className="max-w-5xl mx-auto px-6 md:px-12 py-10">
+      <div key={selectedTemplate ? "template" : activeTab} className="tab-content-in max-w-5xl mx-auto px-6 md:px-12 py-10">
         {loading ? (
           <div className="animate-pulse flex gap-4">
             <div className="h-40 w-full bg-stone-200 rounded-2xl"></div>
@@ -586,7 +593,7 @@ export default function ProfileView({ onBack, startTab = "favorites" }: { onBack
                   disabled={accountSaveStatus === "saving"}
                   className="px-8 py-3 bg-stone-900 text-white font-bold rounded-full hover:bg-stone-800 transition-colors shadow-md disabled:opacity-50"
                 >
-                  {accountSaveStatus === "saving" ? "Saving..." : "Save Changes"}
+                  <BusyLabel busy={accountSaveStatus === "saving"} busyText="Saving…">Save Changes</BusyLabel>
                 </button>
               </div>
             </div>
@@ -689,8 +696,8 @@ export default function ProfileView({ onBack, startTab = "favorites" }: { onBack
 
       {/* === DELETE CONFIRMATION MODAL === */}
       {templateToDelete && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200 text-center flex flex-col items-center">
+        <Modal onClose={() => setTemplateToDelete(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center flex flex-col items-center">
             <div className="w-12 h-12 bg-rose-50 rounded-full flex items-center justify-center mb-4 text-rose-500 shadow-sm border border-rose-100">
               <TrashIcon size={24} />
             </div>
@@ -713,15 +720,7 @@ export default function ProfileView({ onBack, startTab = "favorites" }: { onBack
               </button>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* === TOAST NOTIFICATION === */}
-      {toastMsg && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-6 py-3 rounded-full shadow-2xl z-[100] flex items-center gap-2 animate-in slide-in-from-bottom-5 fade-in font-bold text-sm whitespace-nowrap">
-          <CheckCircleIcon size={18} className="text-emerald-400" />
-          {toastMsg}
-        </div>
+        </Modal>
       )}
     </div>
   );

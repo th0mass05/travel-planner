@@ -6,6 +6,7 @@ import type { PhotoSuggestion, StoredPlace, TripData, TripHeaderChange } from ".
 import PhotoCredit from "../shared/PhotoCredit";
 import PhotoPositioner from "../shared/PhotoPositioner";
 import { requestPlacePhotos } from "../shared/PhotoSuggestions";
+import BusyLabel from "../shared/BusyLabel";
 
 const PILL = "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus-within:border-stone-900 hover:border-stone-900";
 const PLAIN = `${PILL} border-stone-200 bg-white text-stone-600 hover:text-stone-900`;
@@ -166,7 +167,7 @@ export default function HeaderPhotoDialog({ trip, places, onSave, onClose, findP
         <div className="border-t border-stone-200 p-4 sm:px-6">
           {error && <p role="alert" className="mb-3 rounded-lg border border-rose-100 bg-rose-50 p-3 text-sm text-rose-600">{error}</p>}
           <div className="flex gap-3">
-            <button type="button" disabled={saving || !draft.url} onClick={save} className="flex-1 rounded-lg bg-stone-900 px-6 py-3 font-bold text-white shadow-lg transition-colors hover:bg-stone-800 disabled:opacity-50">{saving ? "Saving..." : "Save header"}</button>
+            <button type="button" disabled={saving || !draft.url} onClick={save} className="flex-1 rounded-lg bg-stone-900 px-6 py-3 font-bold text-white shadow-lg transition-colors hover:bg-stone-800 disabled:opacity-50"><BusyLabel busy={saving} busyText="Saving…">Save header</BusyLabel></button>
             <button type="button" disabled={saving} onClick={onClose} className="rounded-lg border border-stone-200 px-6 py-3 font-bold text-stone-600 transition-colors hover:bg-stone-50">Cancel</button>
           </div>
         </div>

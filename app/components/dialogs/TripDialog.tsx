@@ -5,6 +5,8 @@ import { CENTRE } from "../../helpers/tripHeader";
 import { prepareTripImage } from "../../helpers/tripImages";
 import PhotoPositioner from "../shared/PhotoPositioner";
 import { TripFormData, TripDialogProps } from "../../types";
+import Modal from "../shared/Modal";
+import BusyLabel from "../shared/BusyLabel";
 
 export default function TripDialog({ initialData, onClose, onSubmit }: TripDialogProps) {
   const [formData, setFormData] = useState<TripFormData>(
@@ -82,8 +84,8 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 max-h-[90vh] overflow-y-auto">
         <h3 className="text-2xl font-serif text-stone-900 mb-6">
           {initialData ? "Edit Journey" : "Start New Journey"}
         </h3>
@@ -205,7 +207,7 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
               disabled={loading}
               className="flex-1 px-6 py-3 bg-stone-900 text-white font-bold rounded-lg hover:bg-stone-800 transition-colors shadow-lg disabled:opacity-50"
             >
-              {loading ? "Saving..." : initialData ? "Update Journey" : "Create Journey"}
+              <BusyLabel busy={loading} busyText="Saving…">{initialData ? "Update Journey" : "Create Journey"}</BusyLabel>
             </button>
             <button
               onClick={onClose}
@@ -216,6 +218,6 @@ export default function TripDialog({ initialData, onClose, onSubmit }: TripDialo
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

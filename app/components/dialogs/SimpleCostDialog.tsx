@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Modal from "../shared/Modal";
 
 export default function SimpleCostDialog({
   itemName,
@@ -28,8 +29,8 @@ export default function SimpleCostDialog({
     }
   };
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8 animate-in zoom-in-95 duration-200">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8">
         
         <div className="mb-6">
           <h3 className="text-xl font-serif text-stone-900">Item Acquired</h3>
@@ -75,6 +76,6 @@ export default function SimpleCostDialog({
         </div>
 
       </div>
-    </div>
+    </Modal>
   );
 }

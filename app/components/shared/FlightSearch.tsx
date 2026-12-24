@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckIcon, CircleNotchIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { auth } from "../../../firebase";
 import { parseFlightSearch, type FlightMatch, type FlightSearchResponse } from "../../helpers/flightSearch";
+import BusyLabel from "./BusyLabel";
 
 const inputClass = "w-full min-w-0 rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-sm text-stone-900 outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900";
 const labelClass = "block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5";
@@ -110,11 +111,11 @@ export default function FlightSearch({ tripId, defaultDate, onSelect }: {
         )}
         <div><label htmlFor="flight-search-date" className={labelClass}>Departure date</label><input id="flight-search-date" type="date" value={date} onChange={event => { resetSearch(); setDate(event.target.value); }} className={inputClass} /><p className="text-xs text-stone-500 mt-1">The date at the departure airport.</p></div>
         <button type="submit" disabled={loading} className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-stone-800 disabled:opacity-50 disabled:cursor-not-allowed">
-          {loading ? <CircleNotchIcon size={16} className="animate-spin" /> : <MagnifyingGlassIcon size={16} />}{loading ? "Searching…" : "Search flights"}
+          <BusyLabel busy={loading} busyText="Searching…"><MagnifyingGlassIcon size={16} />Search flights</BusyLabel>
         </button>
       </form>
       {error && <p role="alert" className="rounded-lg border border-rose-100 bg-rose-50 p-3 text-sm text-rose-600">{error}</p>}
-      {searched && <div className="space-y-3">
+      {searched && <div className="results-in space-y-3">
         <p role="status" className="text-xs text-stone-500">{results.length ? `${results.length} matching ${results.length === 1 ? "flight" : "flights"}. All times are local to each airport.` : nextCursor ? "No matches on this page. Load more results to continue searching this date." : "No matching flights found. Check the number or route, try another date, or enter the details manually."}</p>
         <div className="space-y-2 max-h-80 overflow-y-auto">
           {results.map(flight => <button key={flight.id} type="button" onClick={() => { onSelect(flight); setSelected(flight.id); }}

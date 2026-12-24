@@ -5,6 +5,7 @@ import { TripAuthorInfo } from "../../helpers";
 import { categoryIcons } from "../../styling/styling";
 import { formatDay, tripStatus, tripYear } from "../../helpers/tripDates";
 import { cssPosition } from "../../helpers/tripHeader";
+import { revealOnLoad } from "../../helpers/revealOnLoad";
 
 export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, onAccept, onDecline }: TripCardProps) {
   const statusConfig: Record<TripStatus, { label: string; className: string }> = {
@@ -17,13 +18,12 @@ export default function TripCard({ trip, onClick, onDelete, onEdit, isInvited, o
   return (
     <div
       onClick={onClick}
-      className={`group relative flex flex-col bg-white rounded-2xl transition duration-200 ease-out ${
-        !isInvited ? "motion-safe:hover:-translate-y-1 cursor-pointer" : ""
-      }`}
+      // The card itself stays still on hover (moving it made the edge flicker under the pointer); its shadow and photo respond
+      className={`group relative flex h-full flex-col bg-white rounded-2xl ${!isInvited ? "cursor-pointer" : ""}`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md group-hover:shadow-xl transition-shadow duration-300">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md group-hover:shadow-xl transition-shadow duration-200 ease-out">
          {trip.imageUrl ? (
-          <img src={trip.imageUrl} alt={trip.destination} style={{ objectPosition: cssPosition(trip.imagePosition) }} className="w-full h-full object-cover transform motion-safe:group-hover:scale-105 transition-transform duration-500 ease-out" />
+          <img ref={revealOnLoad} src={trip.imageUrl} alt={trip.destination} style={{ objectPosition: cssPosition(trip.imagePosition) }} className="reveal-img w-full h-full object-cover transform motion-safe:group-hover:scale-105 transition-transform duration-500 ease-out" />
         ) : (
           <div className={`w-full h-full bg-gradient-to-br ${trip.bgGradient || "from-stone-200 to-stone-300"}`} />
         )}

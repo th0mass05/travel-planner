@@ -1,5 +1,6 @@
 import { CheckIcon, ShoppingBagIcon } from "@phosphor-icons/react";
 import { StoredPlace, ShoppingData } from "../../types";
+import Modal from "../shared/Modal";
 
 export default function PlaceShoppingListDialog({
   place,
@@ -13,8 +14,8 @@ export default function PlaceShoppingListDialog({
   const storeItems = items.filter(i => i.linkedPlaces?.some(p => p.id === place.id));
 
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-[60]">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 animate-in zoom-in-95 duration-200">
+    <Modal onClose={onClose} className="z-[60]">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
         <div className="flex items-center gap-3 mb-4 border-b border-stone-100 pb-4">
           <div className="w-10 h-10 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
             <ShoppingBagIcon size={20} />
@@ -47,6 +48,6 @@ export default function PlaceShoppingListDialog({
           Close
         </button>
       </div>
-    </div>
+    </Modal>
   );
 }

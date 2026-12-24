@@ -16,7 +16,9 @@ import useUserName from "./hooks/useUserName";
 import CreatorBadge from "./hooks/CreatorBadge";
 import { formatDistanceToNow } from "date-fns";
 import emailjs from "@emailjs/browser";
-import React, { useState, useEffect, useRef, useCallback, useMemo} from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from "react";
+import TabIndicator from "./components/shared/TabIndicator";
+import MotionList from "./components/shared/MotionList";
 import Autocomplete from "react-google-autocomplete";
 import { GoogleMap, Marker, InfoWindow, useJsApiLoader } from '@react-google-maps/api';
 import TripAuthorInfo from "./helpers/TripAuthorInfo";
@@ -366,10 +368,15 @@ export default function TravelJournal() {
 
 
 
+  // Profile and Friends open at their top, in the same frame they fade in
+  useLayoutEffect(() => {
+    if (currentView === "profile" || currentView === "friends") window.scrollTo({ top: 0, behavior: "instant" });
+  }, [currentView]);
+
   let view: React.ReactNode = null;
   if (currentView === "home") {
     view = (
-      <div className={`relative z-[1] [&_button]:cursor-pointer ${journey?.phase === "leaving" ? "pointer-events-none opacity-0 transition-opacity duration-200" : "animate-in fade-in duration-300"}`}>
+      <div className={`relative z-[1] [&_button]:cursor-pointer ${journey?.phase === "leaving" ? "pointer-events-none opacity-0 transition-opacity duration-200" : "page-in"}`}>
         
       {/* The account menu, top left */}
       <div className="mx-auto w-full max-w-7xl p-4">
@@ -403,9 +410,9 @@ export default function TravelJournal() {
       </Reveal>
     );
   } else if (currentView === "profile") {
-    view = <ProfileView startTab={profileTab} onBack={() => setCurrentView("home")} />;
+    view = <div className="page-in"><ProfileView startTab={profileTab} onBack={() => setCurrentView("home")} /></div>;
   } else if (currentView === "friends") {
-    view = <FriendsView onBack={() => setCurrentView("home")} />;
+    view = <div className="page-in"><FriendsView onBack={() => setCurrentView("home")} /></div>;
   }
 
   const focus = journey?.trip.globe ? { id: journey.trip.id, ...journey.trip.globe } : null;
@@ -579,10 +586,11 @@ function HomePage({
             <p className="text-stone-500 text-sm">Time to plan your next adventure.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-8">
+          // Changing the filter: trips that stay slide to their new spots, others fade out or in, so you can see which stayed
+          <MotionList watch={filteredTrips.map(trip => trip.id).join()} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-8">
             {filteredTrips.map((trip) => (
+              <div key={trip.id} data-motion-key={trip.id}>
               <TripCard
-                key={trip.id}
                 trip={trip}
                 onClick={() => !trip.isPendingInvite && onSelectTrip(trip)}
                 onDelete={() => onDeleteTrip(trip.id)}
@@ -591,8 +599,9 @@ function HomePage({
                 onAccept={() => onRespondInvite(trip, true)}
                 onDecline={() => onRespondInvite(trip, false)}
               />
+              </div>
             ))}
-          </div>
+          </MotionList>
         )}
       </div>
 
@@ -617,27 +626,13 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
 
   const tabsAnchorRef = useRef<HTMLDivElement>(null);
 
-  // 2. SMARTER SCROLL EFFECT
-  
-  useEffect(() => {
-    // Add a tiny 50ms buffer to let the DOM settle and prevent the "jolt"
-    const timer = setTimeout(() => {
-      if (tabsAnchorRef.current) {
-        // Find the exact pixel position of the top of the tabs
-        const tabsPosition = tabsAnchorRef.current.getBoundingClientRect().top + window.scrollY;
-        
-        // Only scroll if the user has scrolled past the top of the tabs
-        if (window.scrollY > tabsPosition) {
-          window.scrollTo({ 
-            top: tabsPosition, 
-            behavior: "smooth" 
-          });
-        }
-      }
-    }, 50);
-
-    // Cleanup the timer if the user clicks tabs really fast
-    return () => clearTimeout(timer);
+  // Switching tabs while scrolled down the page: go straight back to the top of the tabs, in the same frame as
+  // the new tab appears, so the page never shows the old scroll position against the new content
+  useLayoutEffect(() => {
+    const anchor = tabsAnchorRef.current;
+    if (!anchor) return;
+    const tabsPosition = anchor.getBoundingClientRect().top + window.scrollY;
+    if (window.scrollY > tabsPosition) window.scrollTo({ top: tabsPosition, behavior: "instant" });
   }, [activeTab]);
   
   useEffect(() => {
@@ -770,17 +765,19 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
 
         {/* 3. TABS NAVIGATION */}
         <div className="max-w-7xl mx-auto px-6 overflow-x-auto no-scrollbar">
-            <div className="flex gap-8">
+            <div className="relative flex gap-8">
                 {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 return (
                     <button
                     key={tab.id}
+                    data-tab={tab.id}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`group flex items-center gap-2 py-4 border-b-2 transition whitespace-nowrap ${
+                    className={`group flex items-center gap-2 py-4 border-b-2 transition-colors duration-150 whitespace-nowrap ${
                         isActive
-                        ? "border-stone-900 text-stone-900"
+                        ? "border-transparent text-stone-900"
                         : "border-transparent text-stone-400 hover:text-stone-600 hover:border-stone-200"
                     }`}
                     >
@@ -791,12 +788,13 @@ function TripView({ trip: initialTrip, onBack }: TripViewProps) {
                     </button>
                 );
                 })}
+                <TabIndicator active={activeTab} />
             </div>
         </div>
       </div>
 
-      {/* 4. CONTENT AREA */}
-      <div className="max-w-7xl w-full mx-auto px-6 py-12 min-h-screen">
+      {/* 4. CONTENT AREA: each tab fades in when chosen */}
+      <div key={activeTab} className="tab-content-in max-w-7xl w-full mx-auto px-6 py-12 min-h-screen">
         {activeTab === "itinerary" && <ItineraryTab trip={trip} />}
         {activeTab === "places" && <PlacesTab tripId={trip.id} country={trip.country} />}
         {activeTab === "shopping" && <ShoppingTab tripId={trip.id} />}

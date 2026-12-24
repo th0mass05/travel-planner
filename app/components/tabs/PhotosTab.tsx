@@ -10,7 +10,11 @@ import { uploadDualImages } from "../../helpers/helpers";
 import { CalendarIcon, CameraIcon, DownloadSimpleIcon, MapPinIcon, PlusIcon } from "@phosphor-icons/react";
 import { storage } from "../../../firebaseStore";
 import TripAuthorInfo from "../../helpers/TripAuthorInfo";
+import useFirstLoad from "../../hooks/useFirstLoad";
+import TabLoading from "../shared/TabLoading";
+import { revealOnLoad } from "../../helpers/revealOnLoad";
 export default function PhotosTab({ tripId }: PhotosTabProps) {
+  const { loaded, done: markLoaded } = useFirstLoad(["photos"]);
   type PhotoItem = PhotoData & {
     id: number;
     createdByUid?: string | null;
@@ -26,11 +30,12 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
       `photo:${tripId}:`, 
       (newPhotos) => {
         setPhotos(newPhotos.sort((a: PhotoItem, b: PhotoItem) => b.id - a.id));
+        markLoaded("photos");
       }
     );
 
     return () => unsubscribe();
-  }, [tripId]);
+  }, [tripId, markLoaded]);
 
   
 
@@ -51,8 +56,10 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
     await storage.set(`photo:${tripId}:${photo.id}`, photo);
   };
 
+  if (!loaded) return <TabLoading variant="photos" />;
+
   return (
-    <div className="space-y-8">
+    <div className="loaded-in space-y-8">
       <div className="flex flex-col gap-4 border-b border-stone-100 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-3xl font-serif text-stone-900">Photo Gallery</h2>
@@ -100,10 +107,11 @@ export default function PhotosTab({ tripId }: PhotosTabProps) {
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100">
                 <img
+                  ref={revealOnLoad}
                   src={photo.url} // Renders the fast 80% quality thumbnail
                   alt={photo.caption || (photo.location ? `Trip photo in ${photo.location}` : "Trip memory")}
                   loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+                  className="reveal-img w-full h-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
                 />
               </div>
 

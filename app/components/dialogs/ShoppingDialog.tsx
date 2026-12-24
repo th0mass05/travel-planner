@@ -3,6 +3,7 @@ import { notify } from "../shared/Notices";
 import { MapPinIcon } from "@phosphor-icons/react";
 import { ShoppingData, ShoppingDialogProps } from "../../types";
 import { compressImage } from "@/app/helpers/helpers";
+import Modal from "../shared/Modal";
 export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existingCategories }: ShoppingDialogProps) {
   const [formData, setFormData] = useState<ShoppingData>({
     item: "", category: "", link: "", notes: "", imageUrl: "", 
@@ -27,8 +28,8 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-in zoom-in-95 duration-200">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
         <h3 className="text-2xl font-serif text-stone-900 mb-6">Add Shopping Item</h3>
         
         <div className="space-y-5">
@@ -187,6 +188,6 @@ export default function ShoppingDialog({ onClose, onAdd, shoppingPlaces, existin
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

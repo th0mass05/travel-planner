@@ -4,6 +4,8 @@ import { auth, db } from "../../../firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { storage } from "../../../firebaseStore";
 import { createManualExpense, manualExpenseKey, type ExpenseCategory } from "../../helpers/manualExpenses";
+import Modal from "../shared/Modal";
+import BusyLabel from "../shared/BusyLabel";
 
 const categories: ExpenseCategory[] = ["accommodation", "travel", "food", "shopping", "miscellaneous", "other"];
 const fieldClass = "w-full border border-stone-200 rounded-xl px-4 py-3 bg-stone-50 text-stone-900 placeholder:text-stone-400 focus:bg-white focus:border-stone-900 focus:ring-1 focus:ring-stone-900 outline-none transition";
@@ -88,8 +90,8 @@ export default function ExpenseDialog({ mode, tripId, onClose, onSave }: {
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <form ref={dialogRef} onSubmit={handleSave} noValidate role="dialog" aria-modal="true" aria-labelledby="expense-title"
+    <Modal labelledBy="expense-title">
+      <form ref={dialogRef} onSubmit={handleSave} noValidate
         onKeyDown={event => {
           if (event.key === "Escape" && !savingRef.current) onClose();
           if (event.key === "Tab") {
@@ -142,10 +144,10 @@ export default function ExpenseDialog({ mode, tripId, onClose, onSave }: {
         </fieldset>
         {(error || memberError) && <p role="alert" className="mt-5 text-rose-600 text-sm font-medium bg-rose-50 p-3 rounded-lg border border-rose-100">{error || memberError}</p>}
         <div className="flex gap-3 mt-6 pt-5 border-t border-stone-100">
-          <button type="submit" disabled={saving || loadingMembers || Boolean(memberError)} className="flex-1 px-4 py-3 bg-stone-900 text-white font-bold rounded-lg hover:bg-stone-800 transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">{saving ? "Saving…" : "Save Expense"}</button>
+          <button type="submit" disabled={saving || loadingMembers || Boolean(memberError)} className="flex-1 px-4 py-3 bg-stone-900 text-white font-bold rounded-lg hover:bg-stone-800 transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"><BusyLabel busy={saving} busyText="Saving…">Save Expense</BusyLabel></button>
           <button type="button" onClick={onClose} disabled={saving} className="px-4 py-3 border border-stone-200 text-stone-600 font-bold rounded-lg hover:bg-stone-50 transition-colors disabled:opacity-50">Cancel</button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }

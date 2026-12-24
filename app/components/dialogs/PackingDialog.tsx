@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PackingData, PackingDialogProps } from "../../types";
+import Modal from "../shared/Modal";
 
 export default function PackingDialog({ onClose, onAdd }: PackingDialogProps) {
   const [formData, setFormData] = useState<PackingData>({
@@ -7,8 +8,8 @@ export default function PackingDialog({ onClose, onAdd }: PackingDialogProps) {
   });
 
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-in zoom-in-95 duration-200">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
         <h3 className="text-2xl font-serif text-stone-900 mb-6">Add Packing Item</h3>
         
         <div className="space-y-5">
@@ -56,6 +57,6 @@ export default function PackingDialog({ onClose, onAdd }: PackingDialogProps) {
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

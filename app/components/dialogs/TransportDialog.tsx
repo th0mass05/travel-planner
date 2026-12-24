@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { TransportData, TransportDialogProps } from "../../types";
+import Modal from "../shared/Modal";
 export default function TransportDialog({
   initialData,
   onClose,
@@ -49,7 +50,7 @@ export default function TransportDialog({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <Modal onClose={onClose}>
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-[520px] max-h-[90vh] overflow-y-auto p-8 space-y-6">
         <h3 className="text-2xl font-serif text-stone-900">
           {initialData ? "Edit Transport" : "Add Transport"}
@@ -110,6 +111,6 @@ export default function TransportDialog({
           <button onClick={handleSave} className="px-8 py-2.5 bg-stone-900 text-white font-bold rounded-full shadow-lg hover:shadow-xl transition">Save Transport</button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,8 +1,8 @@
+import { notify } from "./shared/Notices";
 import React, { useState, useEffect } from "react";
 import {
   AirplaneIcon,
   CaretLeftIcon,
-  CheckCircleIcon,
   CheckIcon,
   HeartIcon,
   MagnifyingGlassIcon,
@@ -33,7 +33,6 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResult, setSearchResult] = useState<FriendData | null>(null);
   const [searchError, setSearchError] = useState("");
-  const [toastMsg, setToastMsg] = useState("");
   const [hasUsername, setHasUsername] = useState<boolean | null>(null); 
   const [viewingFriend, setViewingFriend] = useState<FriendData | null>(null);
   const [friendTrips, setFriendTrips] = useState<TripData[]>([]);
@@ -41,10 +40,6 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
   const [loadingProfile, setLoadingProfile] = useState(false);
 
   // --- 2. HELPER FUNCTIONS (Must be defined BEFORE early returns) ---
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(""), 3000);
-  };
 
   const handleSearch = async () => {
     setSearchError("");
@@ -95,10 +90,10 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
         photoUrl: myData.photoUrl || "",
         status: "pending_received"
       });
-      showToast(`Request sent to @${targetUser.username}`);
+      notify(`Request sent to @${targetUser.username}`);
       setSearchResult(null);
       setSearchQuery("");
-    } catch (e) { showToast("Failed to send request."); }
+    } catch (e) { notify("Failed to send request.", "problem"); }
   };
 
   const acceptRequest = async (targetUser: FriendData) => {
@@ -111,7 +106,7 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
       const theirData = theirSnap.data() || {};
 
       if (!myData.username || !theirData.username) {
-        showToast("Both users must have usernames.");
+        notify("Both users must have usernames.", "problem");
         return;
       }
 
@@ -129,8 +124,8 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
         photoUrl: myData.photoUrl || "",
         status: "accepted" 
       });
-      showToast(`You are now friends!`);
-    } catch (e) { showToast("Failed to accept request."); }
+      notify(`You are now friends!`);
+    } catch (e) { notify("Failed to accept request.", "problem"); }
   };
 
   const loadPublicProfile = async (friend: FriendData) => {
@@ -332,12 +327,6 @@ export default function FriendsView({ onBack }: { onBack: () => void }) {
           </div>
         )}
       </div>
-
-      {toastMsg && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-6 py-3 rounded-full shadow-2xl z-[100] flex items-center gap-2 animate-in slide-in-from-bottom-5 font-bold text-sm">
-          <CheckCircleIcon size={18} className="text-emerald-400" /> {toastMsg}
-        </div>
-      )}
     </div>
   );
 }

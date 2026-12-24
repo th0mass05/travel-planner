@@ -7,6 +7,7 @@ import { getAvailableLocations, compressImage } from "../../helpers/helpers";
 import Autocomplete from "react-google-autocomplete";
 import PhotoCredit from "../shared/PhotoCredit";
 import PhotoSuggestions, { requestPlacePhotos } from "../shared/PhotoSuggestions";
+import Modal from "../shared/Modal";
 export default function PlaceDialog({ 
   tripId,
   onClose, 
@@ -74,8 +75,8 @@ export default function PlaceDialog({
     // Automatically filter the suggestions as the user types
     .filter(loc => loc.toLowerCase().includes(locInput.toLowerCase()));
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 max-h-[90vh] overflow-y-auto">
         <h3 className="text-2xl font-serif text-stone-900 mb-6">
           {initialData ? "Edit Place" : `Add ${formData.category === "eat" ? "Restaurant" : "Place"}`}
         </h3>
@@ -293,6 +294,6 @@ export default function PlaceDialog({
 
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -3,6 +3,7 @@ import { AirplaneIcon } from "@phosphor-icons/react";
 import {FlightData, FlightDialogProps } from "../../types"; 
 import FlightSearch from "../shared/FlightSearch";
 import { applyFlightMatch } from "../../helpers/flightSearch";
+import Modal from "../shared/Modal";
 
 
 export default function FlightDialog({ onClose, onAdd, initialData, defaultDate, tripId }: FlightDialogProps) {
@@ -29,8 +30,8 @@ export default function FlightDialog({ onClose, onAdd, initialData, defaultDate,
     onAdd({ ...formData, arrivalDate: formData.arrivalDate || formData.date });
   };
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 max-h-[90vh] overflow-y-auto">
         <h3 className="text-2xl font-serif text-stone-900 mb-6">
             {initialData ? "Edit Flight" : "Add Flight"}
         </h3>
@@ -218,6 +219,6 @@ export default function FlightDialog({ onClose, onAdd, initialData, defaultDate,
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

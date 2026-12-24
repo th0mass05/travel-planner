@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TripData, TripSegment } from "../../types"; 
+import Modal from "../shared/Modal";
 
 export default function LocationManagerDialog({
   trip,
@@ -40,8 +41,8 @@ export default function LocationManagerDialog({
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 max-h-[90vh] overflow-y-auto">
         <h3 className="text-2xl font-serif text-stone-900 mb-6">Manage Trip Locations</h3>
         
         {/* Existing Segments */}
@@ -90,6 +91,6 @@ export default function LocationManagerDialog({
           <button onClick={onClose} className="px-6 py-3 border border-stone-200 text-stone-600 font-bold rounded-lg hover:bg-stone-50 transition-colors">Cancel</button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

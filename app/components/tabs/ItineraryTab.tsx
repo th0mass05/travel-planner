@@ -13,17 +13,33 @@ import DayMinimap from "../shared/DayMinimap";
 import TransitMinimap from "../shared/TransitMinimap";
 import ProTipWidget from "../shared/AITips";
 import { deleteItineraryActivity } from "../../helpers/itineraryPlaces";
+import useFirstLoad from "../../hooks/useFirstLoad";
+import TabLoading from "../shared/TabLoading";
+import MotionList from "../shared/MotionList";
 export default function ItineraryTab({ trip }: { trip: TripData }) {
+  const { loaded, done: markLoaded } = useFirstLoad(["days"]);
   // ... existing state ...
   const [days, setDays] = useState<ItineraryDay[]>([]);
   const [viewMode, setViewMode] = useState<"timeline" | "calendar">("timeline");
   const [currentDayIndex, setCurrentDayIndex] = useState(0);
+  // Which way the last day change went, so the new day comes in from that side
+  const [dayStep, setDayStep] = useState(0);
+  const goToDay = (index: number) => {
+    setDayStep(Math.sign(index - currentDayIndex));
+    setCurrentDayIndex(index);
+  };
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   
   // Location Manager State
   const [showLocDialog, setShowLocDialog] = useState(false);
   const [expandedItemId, setExpandedItemId] = useState<number | null>(null);
+  // Items opened at least once keep their details in the page, so closing can animate (and they load once)
+  const [openedItemIds, setOpenedItemIds] = useState<Set<number>>(() => new Set());
+  const toggleItem = (id: number) => {
+    setExpandedItemId(current => (current === id ? null : id));
+    setOpenedItemIds(current => (current.has(id) ? current : new Set(current).add(id)));
+  };
 
   const [tripSegments, setTripSegments] = useState<TripSegment[]>(trip.segments || []);
   const [highlightedItemId, setHighlightedItemId] = useState<number | null>(null);
@@ -57,11 +73,12 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
         });
 
         setDays(fullItinerary);
+        markLoaded("days");
       }
     );
 
     return () => unsubscribe();
-  }, [trip.id, trip.startDate, trip.endDate]);
+  }, [trip.id, trip.startDate, trip.endDate, markLoaded]);
 
   // Returns an ARRAY of locations for overlaps
   const getLocationsForDate = (date: string) => {
@@ -247,8 +264,10 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
     link.click();
     document.body.removeChild(link);
   };
+  if (!loaded) return <TabLoading variant="timeline" />;
+
   return (
-    <div className="space-y-8">
+    <div className="loaded-in space-y-8">
       {deleteError && <p role="alert" className="rounded-lg border border-rose-100 bg-rose-50 p-3 text-sm text-rose-600">{deleteError}</p>}
       {/* Header Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -312,7 +331,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                 return (
                   <button
                     key={day.day}
-                    onClick={() => setCurrentDayIndex(index)}
+                    onClick={() => goToDay(index)}
                     className={`relative flex-shrink-0 px-5 py-3 rounded-xl transition border ${
                       isActive
                         ? "bg-stone-900 text-white border-stone-900 shadow-md"
@@ -353,8 +372,8 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
           {/* SPLIT SECTION: Itinerary Cards (Left) vs Map (Right) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-12 items-start relative">
             
-            {/* LEFT COLUMN: Activity Cards */}
-            <div>
+            {/* LEFT COLUMN: Activity Cards. A new day eases in from the side you moved towards */}
+            <div key={currentDayData.date} className="day-in" style={{ "--day-from": `${dayStep * 8}px` } as React.CSSProperties}>
               {currentDayData.items.length === 0 ? (
                 <div className="text-center py-24 bg-white rounded-2xl border border-dashed border-stone-200">
                   <div className="w-12 h-12 bg-stone-50 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -366,7 +385,8 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                   </button>
                 </div>
               ) : (
-                <div className="relative border-l border-stone-200 ml-4 pl-8 space-y-8 py-2">
+                // Added, removed or re-sorted activities slide to their places, so you can see where one landed
+                <MotionList watch={currentDayData.items.map(item => item.id).join()} className="border-l border-stone-200 ml-4 pl-8 space-y-8 py-2">
                   {currentDayData.items.map((item) => {
                     const Icon = iconMap[item.iconType] || ClockIcon; 
                     const isExpanded = expandedItemId === item.id;
@@ -374,6 +394,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                     return (
                       <div 
                         key={item.id} 
+                        data-motion-key={item.id}
                         id={`itinerary-item-${item.id}`} // Attach ID for scroll targeting
                         className="relative group"
                       >
@@ -382,16 +403,16 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                         
                         {/* Clickable Card Wrapper */}
                         <div 
-                          onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
-                          // Adjusted classes to include a smooth transition and a highlighted border/shadow state
-                          className={`bg-white rounded-xl p-6 border transition duration-700 ease-out cursor-pointer ${
-                            isHighlighted 
-                              ? "border-rose-400 shadow-[0_0_20px_rgba(251,113,133,0.3)] scale-[1.01]" // Glow effect
-                              : isExpanded 
-                                ? "border-stone-400 shadow-md" 
-                                : "border-stone-100 shadow-sm hover:shadow-md group-hover:border-stone-300"
+                          onClick={() => toggleItem(item.id)}
+                          // Hover and opening respond quickly; the glow from a map pin has its own slow layer below
+                          className={`relative bg-white rounded-xl p-6 border transition-[border-color,box-shadow] duration-150 ease-out cursor-pointer ${
+                            isExpanded 
+                              ? "border-stone-400 shadow-md" 
+                              : "border-stone-100 shadow-sm hover:shadow-md group-hover:border-stone-300"
                           }`}
                         >
+                            {/* Glows when its pin is picked on the map, fading in and out gently */}
+                            <span aria-hidden className={`pointer-events-none absolute -inset-px rounded-xl border border-rose-400 shadow-[0_0_20px_rgba(251,113,133,0.3)] transition-opacity duration-700 ease-out ${isHighlighted ? "opacity-100" : "opacity-0"}`} />
                             <div className="flex gap-4 sm:gap-5">
                                 {/* Time Column */}
                                 <div className="flex-shrink-0 w-14 sm:w-16 pt-1">
@@ -428,14 +449,16 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                                       </a>
                                     </div>
 
-                                    {isExpanded && (
-                                      <div className="mt-4 space-y-4 animate-in fade-in zoom-in-95 duration-200">
-                                        {/* TRIGGER THE MAP: Only if it has the transit data */}
-                                        
-
-                                        {item.sourceId && (
-                                          <LinkedItemDetails sourceId={item.sourceId} tripId={trip.id} />
-                                        )}
+                                    {/* Booking details, opening and closing smoothly instead of pushing the page about */}
+                                    {item.sourceId && (
+                                      <div className={`expand ${isExpanded ? "is-open" : ""}`} inert={!isExpanded}>
+                                        <div>
+                                          {openedItemIds.has(item.id) && (
+                                            <div className="pt-4">
+                                              <LinkedItemDetails sourceId={item.sourceId} tripId={trip.id} />
+                                            </div>
+                                          )}
+                                        </div>
                                       </div>
                                     )}
                                     
@@ -448,7 +471,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
                       </div>
                     );
                   })}
-                </div>
+                </MotionList>
               )}
             </div>
 
@@ -491,7 +514,7 @@ export default function ItineraryTab({ trip }: { trip: TripData }) {
              return (
                <div 
                   key={day.date} 
-                  onClick={() => { setCurrentDayIndex(day.day - 1); setViewMode("timeline"); }}
+                  onClick={() => { goToDay(day.day - 1); setViewMode("timeline"); }}
                   className="group bg-white border border-stone-200 rounded-xl hover:border-stone-400 hover:shadow-lg cursor-pointer transition min-h-[180px] flex flex-col relative overflow-hidden"
                >
                   {/* Segmented Color Bar at the Top */}

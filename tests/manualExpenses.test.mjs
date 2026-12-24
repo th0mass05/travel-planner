@@ -33,6 +33,8 @@ function expenseForm(write, onSave) {
     "../../../firebase": { auth: { currentUser: { uid: "alice" } } },
     "firebase/firestore": {}, "../../../firebaseStore": { storage: { set: write } },
     "../../helpers/manualExpenses": { createManualExpense, manualExpenseKey },
+    "../shared/Modal": { default() {} }, // The dialog frame; the form is still its only child
+    "../shared/BusyLabel": { default() {} },
   });
   const tree = ExpenseDialog({ mode: "mine", tripId: 42, onClose() {}, onSave });
   return { submit: () => tree.props.children.props.onSubmit({ preventDefault() {} }), states };
@@ -122,6 +124,7 @@ for (const mode of ["mine", "shared"]) {
     const { default: BudgetTab } = loadSource("../app/components/tabs/BudgetTab.tsx", {
       react, "../../../firebase": { auth: { currentUser: { uid: "alice" } } },
       "../../components/dialogs": { ExpenseDialog() {} }, "../../helpers/helpers": {}, "../shared/Notices": { askToConfirm: async () => true },
+      "../shared/MotionList": { default() {} }, "../shared/ChangeFlash": { default() {} },
       "../../../firebaseStore": { storage: {
         async get() { return null; },
         async getAll(prefix) {

@@ -24,8 +24,13 @@ import { useJsApiLoader } from '@react-google-maps/api';
 import { mapLibraries } from "../../helpers/helpers";
 import { PLACE_CATEGORIES, CATEGORY_COLORS } from "../../styling/styling";
 import { confirmedPlaceSources, deleteItineraryActivity } from "../../helpers/itineraryPlaces";
+import Modal from "../shared/Modal";
+import useFirstLoad from "../../hooks/useFirstLoad";
+import TabLoading from "../shared/TabLoading";
+import MotionList from "../shared/MotionList";
 
 export default function PlacesTab({ tripId, country }: PlacesTabProps) {
+  const { loaded, done: markLoaded } = useFirstLoad(["places"]);
   const [storedPlaces, setPlaces] = useState<StoredPlace[]>([]);
   const [confirmationState, setConfirmationState] = useState<{ tripId: number; sources: Set<string> } | null>(null);
   const [confirmationError, setConfirmationError] = useState("");
@@ -111,10 +116,11 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
         
         // Removed the 'any' casts here too since we fixed the type above!
         setPlaces(deduplicated.sort((a, b) => b.id - a.id));
+        markLoaded("places");
       }
     );
     return () => unsubscribe();
-  }, [tripId]);
+  }, [tripId, markLoaded]);
 
   useEffect(() => {
     const user = auth.currentUser;
@@ -269,8 +275,10 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
     return hasPlaces ? 10 : 5; 
   }, [tripId]);
 
+  if (!loaded) return <TabLoading variant="cards" />;
+
   return (
-    <div className="space-y-8">
+    <div className="loaded-in space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between border-b border-stone-100 pb-4 gap-4">
         <div>
@@ -518,10 +526,11 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        // Changing the location or category: places that stay slide over, the rest fade out or in
+        <MotionList watch={filteredPlaces.map(place => place.id).join()} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredPlaces.map((place) => (
+            <div key={place.id} data-motion-key={place.id}>
             <PlaceCard
-              key={place.id}
               place={place}
               showCategoryBadge={activeCategory === "all"}
               shoppingItems={shoppingItems}
@@ -532,8 +541,9 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
               onUnconfirm={place => { setConfirmationError(""); setUnconfirmingPlace(place); }}
               onDelete={deletePlace}
             />
+            </div>
           ))}
-        </div>
+        </MotionList>
       )}
 
       {/* Dialogs */}
@@ -551,8 +561,8 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
         />
       )}
       {unconfirmingPlace && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 animate-in zoom-in-95 duration-200">
+        <Modal onClose={() => setUnconfirmingPlace(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
             <h3 className="text-xl font-serif text-stone-900 mb-2">Unconfirm Dates</h3>
             {confirmationError && <p role="alert" className="mb-4 rounded-lg border border-rose-100 bg-rose-50 p-3 text-sm text-rose-600">{confirmationError}</p>}
             <p className="text-sm text-stone-500 mb-6">Select which scheduled visit to <strong>{unconfirmingPlace.name}</strong> you want to remove.</p>
@@ -585,7 +595,7 @@ export default function PlacesTab({ tripId, country }: PlacesTabProps) {
               Close
             </button>
           </div>
-        </div>
+        </Modal>
       )}
       {shoppingListPlace && (
         <PlaceShoppingListDialog

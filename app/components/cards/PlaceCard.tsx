@@ -11,6 +11,7 @@ import { StoredPlace, ShoppingData, PlaceType } from "../../types";
 import { TripAuthorInfo } from "../../helpers";
 import PhotoCredit from "../shared/PhotoCredit";
 import { categoryIcons, PLACE_CATEGORIES } from "../../styling/styling";
+import { revealOnLoad } from "../../helpers/revealOnLoad";
 
 type PlaceCardProps = {
   place: StoredPlace;
@@ -41,19 +42,21 @@ export default function PlaceCard({
 
   return (
     <div
-      className={`group bg-white rounded-2xl overflow-hidden border transition duration-200 ease-out flex flex-col ${
+      // Stays still on hover, so its edge can't slip out from under the pointer; the shadow deepens and the photo zooms a little
+      className={`group h-full bg-white rounded-2xl overflow-hidden border transition-[box-shadow,opacity] duration-200 ease-out flex flex-col ${
         place.visited
           ? `border-stone-200 opacity-80 hover:opacity-100`
-          : "border-stone-200 shadow-sm hover:shadow-lg motion-safe:hover:-translate-y-0.5"
+          : "border-stone-200 shadow-sm hover:shadow-lg"
       }`}
     >
       <div className="relative h-56 overflow-hidden bg-stone-100">
         {/* Render place image when available, otherwise show a placeholder icon */}
         {place.imageUrl ? (
           <img
+            ref={revealOnLoad}
             src={place.imageUrl}
             alt={place.name}
-            className="w-full h-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105"
+            className="reveal-img w-full h-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-stone-300">

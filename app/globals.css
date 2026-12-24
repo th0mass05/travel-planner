@@ -15,9 +15,21 @@
   --font-serif: var(--font-playfair), Georgia, serif;
 }
 
+/* The app's motion language. Every animation picks from these, so they all feel like one hand.
+   ease-out: things appearing and feedback; ease-in-out: things moving across the screen;
+   ease-drawer: menus and sheets. Closing is always quicker than opening. */
 @theme {
   /* Starts quickly and settles gently, so things respond the moment they are touched */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+:root {
+  --motion-press: 140ms; /* a press or a tick */
+  --motion-quick: 180ms; /* hovers, toggles, swapping content */
+  --motion-standard: 220ms; /* dialogs and lists appearing */
+  --motion-exit: 150ms; /* anything leaving */
+  --motion-layout: 260ms; /* opening and closing sections */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -78,6 +90,185 @@ body {
     --enter-y: 0.75rem;
     --enter-opacity: 0;
   }
+}
+
+/* Dialogs (see Modal.tsx): the backdrop fades and the panel rises slightly and settles; leaving is quicker.
+   On phones the panel comes up from below, like a sheet. */
+.modal > :not(.modal-backdrop) {
+  position: relative;
+  --modal-from: translateY(6px) scale(0.97);
+  --modal-to: translateY(4px) scale(0.98);
+  animation: modal-panel-in var(--motion-standard) var(--ease-out) backwards;
+}
+.modal-backdrop {
+  animation: modal-fade-in 200ms var(--ease-out) backwards;
+}
+.modal.is-leaving {
+  pointer-events: none;
+}
+.modal.is-leaving > :not(.modal-backdrop) {
+  animation: modal-panel-out var(--motion-exit) ease forwards;
+}
+.modal.is-leaving .modal-backdrop {
+  animation: modal-fade-out var(--motion-exit) ease forwards;
+}
+@media (max-width: 639px) {
+  .modal > :not(.modal-backdrop) {
+    --modal-from: translateY(24px);
+    --modal-to: translateY(16px);
+  }
+}
+@keyframes modal-panel-in {
+  from { opacity: 0; transform: var(--modal-from); }
+}
+@keyframes modal-panel-out {
+  to { opacity: 0; transform: var(--modal-to); }
+}
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+}
+@keyframes modal-fade-out {
+  to { opacity: 0; }
+}
+/* The page behind a dialog stays put; the scrollbar's space is kept so nothing shifts sideways */
+html.modal-open {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Waiting for a tab's things to load: soft grey shapes where they will be, then the real ones fade in */
+.loading-shape {
+  border-radius: 0.75rem;
+  background: #efebe4;
+  animation: loading-breathe 1.6s ease-in-out infinite;
+}
+.loading-shapes {
+  animation: modal-fade-in var(--motion-quick) ease backwards 150ms; /* Quick loads never show them */
+}
+.loaded-in {
+  animation: modal-fade-in var(--motion-standard) var(--ease-out) backwards;
+}
+@keyframes loading-breathe {
+  50% { opacity: 0.55; }
+}
+
+/* Tabs: one underline glides to the chosen tab (see TabIndicator.tsx), and the new tab's content fades in.
+   Only a fade, with no sliding, so moving between tabs never feels slow. */
+.tab-indicator[data-ready] {
+  transition: transform var(--motion-layout) var(--ease-out), opacity var(--motion-quick) ease, background-color var(--motion-layout) ease;
+}
+/* Moving between Home, Profile and Friends: a short fade */
+.page-in {
+  animation: modal-fade-in var(--motion-standard) ease backwards;
+}
+.tab-content-in {
+  animation: modal-fade-in var(--motion-exit) ease backwards;
+}
+
+/* A different day of the itinerary eases in a little from the side you moved towards (set --day-from) */
+.day-in {
+  animation: day-in var(--motion-standard) var(--ease-out) backwards;
+}
+@keyframes day-in {
+  from { opacity: 0; transform: translateX(var(--day-from, 0)); }
+}
+
+/* Checklists: the box fills and its tick grows in, and a line draws through the item, left to right */
+.tick {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #d6d3d1;
+  border-radius: 0.25rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 0 no-repeat;
+  transition: background-color var(--motion-press) ease, border-color var(--motion-press) ease, background-size var(--motion-press) var(--ease-out);
+}
+.tick:checked {
+  border-color: #1c1917;
+  background-color: #1c1917;
+  background-size: 100%;
+}
+.struck {
+  background: linear-gradient(currentColor, currentColor) 0 55% / 0 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size var(--motion-standard) var(--ease-out);
+}
+.struck.is-struck {
+  background-size: 100% 1px;
+}
+
+.tick:focus-visible {
+  outline: 2px solid #1c1917;
+  outline-offset: 2px;
+}
+
+/* A button's label and its "Saving…" share one spot, so the button keeps its size (see BusyLabel.tsx) */
+.busy-label {
+  display: inline-grid;
+}
+.busy-label > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: opacity var(--motion-exit) ease;
+}
+.busy-label > .is-hidden {
+  opacity: 0;
+}
+
+/* Photos fade in as they arrive rather than popping in (see revealOnLoad.ts) */
+.reveal-img {
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: 250ms, 500ms;
+  transition-timing-function: ease, var(--ease-out);
+}
+.reveal-img.is-loaded {
+  opacity: 1;
+}
+
+/* Search results the first time they appear: a quick fade and a small drop from the search box above */
+.results-in {
+  animation: results-in var(--motion-quick) var(--ease-out) backwards;
+}
+@keyframes results-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+/* A total that just changed glows softly, then settles (see ChangeFlash.tsx) */
+.value-changed {
+  border-radius: 0.25em;
+  animation: value-changed 900ms ease-out;
+}
+@keyframes value-changed {
+  from { background-color: rgb(251 191 36 / 0.35); box-shadow: 0 0 0 0.15em rgb(251 191 36 / 0.35); }
+}
+
+/* A section that opens and closes smoothly: wrap its content as .expand > div > content */
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms var(--ease-in-out);
+}
+.expand.is-open {
+  grid-template-rows: 1fr;
+  transition-duration: var(--motion-layout);
+}
+.expand > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.expand > * > * {
+  opacity: 0;
+  transition: opacity var(--motion-exit) ease;
+}
+.expand.is-open > * > * {
+  opacity: 1;
+  transition: opacity var(--motion-quick) ease 60ms;
 }
 
 /* The home page globe rests low, like a horizon, and rises to the middle when a trip is chosen */
@@ -228,6 +419,29 @@ body {
   .account-menu-fade,
   .account-menu-item {
     transform: none;
+  }
+  .modal > :not(.modal-backdrop) {
+    --modal-from: none;
+    --modal-to: none;
+  }
+  .loading-shape {
+    animation: none;
+  }
+  .expand {
+    transition: none;
+  }
+  .day-in {
+    --day-from: 0 !important;
+  }
+  .results-in {
+    animation-name: modal-fade-in;
+  }
+  .tab-indicator[data-ready] {
+    transition: opacity var(--motion-quick) ease, background-color var(--motion-quick) ease;
+  }
+  .tick,
+  .struck {
+    transition-duration: 0s;
   }
   .animate-in,
   .notice-enter {

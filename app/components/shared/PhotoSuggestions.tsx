@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircleIcon, CircleNotchIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { auth } from "../../../firebase";
 import type { PhotoSuggestion, PlaceType } from "../../types";
+import { revealOnLoad } from "../../helpers/revealOnLoad";
 
 // A photo of a different restaurant or shop is misleading, so for these only
 // photos that mention the place by name are suggested.
@@ -65,7 +66,8 @@ export default function PhotoSuggestions({ tripId, name, link, category, selecte
       </div>
 
       {shown.length > 0 && (
-        <div className="grid grid-cols-2 gap-2">
+        // Appears with a short fade when suggestions first arrive; new searches just swap the photos
+        <div className="results-in grid grid-cols-2 gap-2">
           {shown.map(photo => {
             const selected = photo.url === selectedUrl;
             return (
@@ -78,7 +80,7 @@ export default function PhotoSuggestions({ tripId, name, link, category, selecte
                 className={`relative h-24 overflow-hidden rounded-lg border-2 transition-colors ${selected ? "border-stone-900" : "border-transparent hover:border-stone-400"}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.thumb} alt={photo.alt} onError={() => setBroken(previous => [...previous, photo.url])} className="h-full w-full object-cover" />
+                <img ref={revealOnLoad} src={photo.thumb} alt={photo.alt} onError={() => setBroken(previous => [...previous, photo.url])} className="reveal-img h-full w-full object-cover" />
                 <span className="absolute inset-x-0 bottom-0 truncate bg-black/50 px-1.5 py-0.5 text-left text-[10px] text-white">{photo.credit.name}</span>
                 {selected && <CheckCircleIcon weight="fill" size={20} className="absolute right-1 top-1 text-white drop-shadow" />}
               </button>

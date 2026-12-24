@@ -13,6 +13,8 @@ import {
 } from "../../helpers/helpers";
  
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import MotionList from "../shared/MotionList";
+import ChangeFlash from "../shared/ChangeFlash";
 import { storage } from "../../../firebaseStore";
 export default function BudgetTab({ tripId }: { tripId: number }) {
   // --- TYPES ---
@@ -347,7 +349,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                     <div className="relative z-10">
                         <div className="text-stone-400 text-sm font-bold uppercase tracking-widest mb-1">Remaining Budget</div>
                         <div className={`text-5xl font-serif mb-6 ${totalRemaining < 0 ? 'text-red-300' : ''}`}>
-                            £{totalRemaining.toFixed(2)}
+                            <ChangeFlash value={totalRemaining.toFixed(2)}>£{totalRemaining.toFixed(2)}</ChangeFlash>
                         </div>
                         
                         <div className="flex gap-8 border-t border-white/10 pt-4">
@@ -357,7 +359,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                             </div>
                             <div>
                                 <div className="text-xs text-stone-500 uppercase font-bold">Total Spent</div>
-                                <div className="text-lg">£{totalSpent.toFixed(2)}</div>
+                                <div className="text-lg"><ChangeFlash value={totalSpent.toFixed(2)}>£{totalSpent.toFixed(2)}</ChangeFlash></div>
                             </div>
                         </div>
                     </div>
@@ -416,13 +418,13 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                     <div key={name}>
                         <div className="flex justify-between items-baseline mb-2">
                             <span className="text-stone-400 text-xs font-bold uppercase tracking-wider">{name}</span>
-                            <span className="font-serif text-lg font-medium text-stone-900">£{data.total.toFixed(2)}</span>
+                            <span className="font-serif text-lg font-medium text-stone-900"><ChangeFlash value={data.total.toFixed(2)}>£{data.total.toFixed(2)}</ChangeFlash></span>
                         </div>
                         
                         {data.items.length > 0 ? (
-                            <div className="bg-stone-50 rounded-lg p-3 space-y-2">
+                            <MotionList watch={data.items.map((i, idx) => i.id || idx).join()} className="bg-stone-50 rounded-lg p-3 space-y-2">
                             {data.items.map((i, idx) => (
-                                <div key={i.id || idx} className="group flex justify-between items-center text-sm text-stone-600">
+                                <div key={i.id || idx} data-motion-key={i.id || idx} className="group flex justify-between items-center text-sm text-stone-600">
                                   <span>{i.label}</span>
                                   <div className="flex items-center gap-3">
                                     <span className="font-mono text-stone-500">£{i.amount.toFixed(2)}</span>
@@ -440,7 +442,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                                   </div>
                                 </div>
                             ))}
-                            </div>
+                            </MotionList>
                         ) : (
                             <div className="h-1 bg-stone-100 rounded-full overflow-hidden" />
                         )}
@@ -450,7 +452,7 @@ export default function BudgetTab({ tripId }: { tripId: number }) {
                 
                 <div className="mt-8 pt-6 border-t border-stone-100 flex justify-between items-center">
                     <span className="font-serif text-xl text-stone-900">Total Spent</span>
-                    <span className="font-serif text-2xl text-stone-900">£{totalSpent.toFixed(2)}</span>
+                    <span className="font-serif text-2xl text-stone-900"><ChangeFlash value={totalSpent.toFixed(2)}>£{totalSpent.toFixed(2)}</ChangeFlash></span>
                 </div>
             </div>
         </>

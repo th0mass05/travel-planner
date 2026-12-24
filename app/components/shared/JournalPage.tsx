@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  AirplaneIcon, ArrowsClockwiseIcon, BoatIcon, CarIcon, CircleNotchIcon, FrameCornersIcon, ImageIcon, PencilSimpleIcon, PersonSimpleWalkIcon, StickerIcon, TextAaIcon, TextTIcon, TrainIcon, TrashIcon,
+  AirplaneIcon, ArrowsClockwiseIcon, BoatIcon, CarIcon, FrameCornersIcon, ImageIcon, PencilSimpleIcon, PersonSimpleWalkIcon, StickerIcon, TextAaIcon, TextTIcon, TrainIcon, TrashIcon,
 } from "@phosphor-icons/react";
 import { uploadDualImages } from "../../helpers/helpers";
 import {
@@ -11,6 +11,7 @@ import type { JournalDoc, JournalPatch, JournalText, LabelPosition, TrailMode } 
 import { isSticker, type Sticker } from "../../helpers/stickers";
 import StickerDialog from "../dialogs/StickerDialog";
 import PhotoCredit from "./PhotoCredit";
+import BusyLabel from "./BusyLabel";
 
 const LETTERING = { fontFamily: "var(--font-journal), monospace" };
 // A thin paper-coloured outline keeps words readable over a trail without fading the trail
@@ -352,7 +353,7 @@ export default function JournalPage({ tripId, stops, photos, doc, onPatch, onTid
           <button type="button" className={BUTTON} onClick={addText}><TextAaIcon size={14} /> Add text</button>
           <button type="button" className={BUTTON} onClick={() => setPickingSticker(true)}><StickerIcon size={14} /> Add sticker</button>
           <label className={`${BUTTON} cursor-pointer focus-within:border-stone-900`}>
-            {uploading ? <CircleNotchIcon size={14} className="animate-spin" /> : <ImageIcon size={14} />} {uploading ? "Adding..." : "Add image"}
+            <BusyLabel busy={uploading} busyText="Adding…"><ImageIcon size={14} /> Add image</BusyLabel>
             <input type="file" accept="image/*" multiple disabled={uploading} className="sr-only" onChange={event => {
               const files = [...(event.target.files || [])];
               event.target.value = "";

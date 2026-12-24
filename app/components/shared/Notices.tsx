@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircleIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import ConfirmDialog from "../dialogs/ConfirmDialog";
+import MotionList from "./MotionList";
 
 // Styled stand-ins for the browser's own alert() and confirm() boxes, usable from anywhere:
 //   notify("Saved")            a short message in the corner that goes away on its own
@@ -62,11 +63,12 @@ export default function NoticeHost() {
 
   return (
     <>
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4">
+      {/* When one goes, it fades where it was and the others slide into its place */}
+      <MotionList aria-live="polite" watch={notices.map(notice => notice.id).join()} fadeNew={false} style={{ position: "fixed" }} className="pointer-events-none inset-x-0 bottom-4 z-[100] flex flex-col items-center gap-2 px-4">
         {notices.map(notice => {
           const Icon = notice.tone === "problem" ? WarningCircleIcon : CheckCircleIcon;
           return (
-            <div key={notice.id} role={notice.tone === "problem" ? "alert" : "status"} className="notice-enter pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl bg-stone-900 px-4 py-3 text-sm text-white shadow-xl">
+            <div key={notice.id} data-motion-key={notice.id} role={notice.tone === "problem" ? "alert" : "status"} className="notice-enter pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl bg-stone-900 px-4 py-3 text-sm text-white shadow-xl">
               <Icon size={18} weight="fill" className={`mt-px shrink-0 ${notice.tone === "problem" ? "text-rose-300" : "text-emerald-300"}`} />
               <p className="flex-1 leading-snug">{notice.message}</p>
               <button type="button" onClick={() => close(notice.id)} aria-label="Dismiss" className="-m-1 shrink-0 rounded p-1 text-stone-400 transition-colors hover:text-white">
@@ -75,7 +77,7 @@ export default function NoticeHost() {
             </div>
           );
         })}
-      </div>
+      </MotionList>
       {asking && (
         <ConfirmDialog
           title={asking.title} message={asking.message} confirmLabel={asking.confirmLabel}

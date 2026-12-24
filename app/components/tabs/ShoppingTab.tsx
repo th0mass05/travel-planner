@@ -13,9 +13,14 @@ import {
 } from "@phosphor-icons/react";
 import { deleteKey } from "../../helpers/helpers"; // Adjust this path to match your folder structure
 import { storage } from "../../../firebaseStore";
+import Modal from "../shared/Modal";
+import useFirstLoad from "../../hooks/useFirstLoad";
+import TabLoading from "../shared/TabLoading";
+import MotionList from "../shared/MotionList";
 
 
 export default function ShoppingTab({ tripId }: { tripId: number }) {
+  const { loaded, done: markLoaded } = useFirstLoad(["items"]);
   type ShoppingItem = ShoppingData & {
     id: number;
     bought: boolean;
@@ -36,7 +41,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
 
     const unsubShopping = storage.subscribeToList(
       `shopping:${tripId}:user:${user.uid}:`, 
-      (newItems) => setItems(newItems.sort((a: any, b: any) => b.id - a.id))
+      (newItems) => { setItems(newItems.sort((a: any, b: any) => b.id - a.id)); markLoaded("items"); }
     );
 
     const unsubPlaces = storage.subscribeToList(
@@ -45,7 +50,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
     );
 
     return () => { unsubShopping(); unsubPlaces(); };
-  }, [tripId]);
+  }, [tripId, markLoaded]);
 
   const addItem = async (itemData: ShoppingData) => {
     const user = auth.currentUser;
@@ -143,23 +148,24 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
            </span>
          </div>
          
-         <div className="space-y-3">
+         <MotionList watch={catItems.map(item => item.id).join()} className="space-y-3">
            {catItems.map((item) => (
-              <div key={item.id} className="flex items-start gap-3 group">
+              <div key={item.id} data-motion-key={item.id} className="flex items-start gap-3 group">
                  {/* Checklist Toggle */}
                  <input
                    type="checkbox"
                    checked={item.bought}
                    onChange={() => handleToggleClick(item)}
-                   className="mt-1 w-4 h-4 rounded border-stone-300 text-stone-900 focus:ring-stone-900 cursor-pointer"
+                   className="tick mt-1 cursor-pointer"
                  />
                  
                  {/* Item Details */}
                  <div className="flex-1 min-w-0 pt-0.5">
-                   <p className={`text-sm font-medium transition-colors leading-snug ${
-                      item.bought ? "line-through text-stone-300" : "text-stone-700"
+                   <p className={`text-sm font-medium leading-snug transition-colors duration-200 ${
+                      item.bought ? "text-stone-300" : "text-stone-700"
                    }`}>
-                     {item.item}
+                     {/* Ticked off: a line draws through it */}
+                     <span className={`struck ${item.bought ? "is-struck" : ""}`}>{item.item}</span>
                    </p>
                    
                    {/* Meta: Store location & Notes */}
@@ -213,13 +219,15 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
                  </div>
               </div>
            ))}
-         </div>
+         </MotionList>
       </div>
     );
   };
 
+  if (!loaded) return <TabLoading variant="cards" />;
+
   return (
-    <div className="space-y-8">
+    <div className="loaded-in space-y-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-stone-100 pb-4">
         <div>
@@ -306,12 +314,9 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
         />
       )}
       {viewingImage && (
-        <div 
-          className="fixed inset-0 bg-stone-900/80 backdrop-blur-sm flex items-center justify-center p-4 z-[60] animate-in fade-in duration-200"
-          onClick={() => setViewingImage(null)}
-        >
+        <Modal onClose={() => setViewingImage(null)} closeOnBackdrop className="z-[60]" backdropClassName="bg-stone-900/80 backdrop-blur-sm">
           <div 
-            className="relative bg-transparent max-w-4xl max-h-[90vh] w-full flex justify-center items-center animate-in zoom-in-95 duration-200"
+            className="relative bg-transparent max-w-4xl max-h-[90vh] w-full flex justify-center items-center"
             onClick={(e) => e.stopPropagation()}
           >
             <button 
@@ -326,7 +331,7 @@ export default function ShoppingTab({ tripId }: { tripId: number }) {
               className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl bg-stone-900/50" 
             />
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

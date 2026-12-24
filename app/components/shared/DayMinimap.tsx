@@ -31,8 +31,8 @@ export default function DayMinimap({
   const mapRef = useRef<MapRef>(null);
   const [points, setPoints] = useState<MapPoint[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [animatedCoords, setAnimatedCoords] = useState<number[][][]>([]);
-  const animationRef = useRef<number>(0);
+  // The whole route once worked out; the map draws it in bit by bit (see below)
+  const [route, setRoute] = useState<number[][][] | null>(null);
   // Helper function to get the road path
   const getRoadPath = async (segmentPoints: MapPoint[]) => {
     const coordsString = segmentPoints.map(p => `${p.lng},${p.lat}`).join(';');
@@ -46,12 +46,12 @@ export default function DayMinimap({
       return null;
     }
   };
+  // Work out the route between the day's points
   useEffect(() => {
-    // --- ISSUE 2 FIX: Synchronous Reset ---
-    // We clear the path IMMEDIATELY when the effect triggers 
-    // so the old day's path vanishes before we even start "thinking"
-    setAnimatedCoords([]);
-    
+    // The old day's route goes at once, before the new one is worked out
+    setRoute(null);
+    let current = true;
+
     const generateMasterPath = async () => {
       if (points.length < 2) return;
 
@@ -72,40 +72,49 @@ export default function DayMinimap({
           if (segmentCoords?.length >= 2) pieces.push(segmentCoords);
         }
       }
-      const total = pieces.reduce((sum, piece) => sum + piece.length, 0);
-
+      if (!current) return;
       setIsProcessing(false);
-    
-      
-      let currentStep = 0;
-      const speed = 0.6; // 1.0 was original, 0.6 is 40% slower
-
-      const animate = () => {
-        // Use Math.floor because slice needs an integer
-        const index = Math.floor(currentStep);
-
-        if (index <= total) {
-          setAnimatedCoords(drawnSoFar(pieces, index));
-          
-          
-          currentStep += speed; 
-
-          animationRef.current = requestAnimationFrame(animate);
-        }
-      };
-
-      // Delay start until the map has likely finished its zoom/pan
-      const timeout = setTimeout(animate, 800);
-      return timeout;
+      setRoute(pieces.length ? pieces : null);
     };
 
-    const timeoutPromise = generateMasterPath();
-
-    return () => {
-      cancelAnimationFrame(animationRef.current);
-      timeoutPromise.then(timeout => timeout && clearTimeout(timeout));
-    };
+    generateMasterPath();
+    return () => { current = false; };
   }, [points]);
+
+  // Draw the route along the day, in order, once the map has finished moving to it. It takes the same time on
+  // every screen (longer routes a little longer), and goes straight to the map rather than through React each frame.
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!route || !map) return;
+    const total = route.reduce((sum, piece) => sum + piece.length, 0);
+    const show = (coordinates: number[][][]) => {
+      const source = map.getSource("route-source") as { setData?: (data: unknown) => void } | undefined;
+      source?.setData?.({ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates } });
+      return !!source?.setData;
+    };
+    // If the map wasn't ready for the line in time, it appears whole once it is
+    const finish = () => { if (!show(route)) map.once("idle", finish); };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+      return () => { map.off("idle", finish); };
+    }
+    const duration = Math.min(1800, 1200 + total * 2);
+    const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let frame = 0, began = 0;
+    const draw = (now: number) => {
+      began ||= now;
+      const progress = Math.min(1, (now - began) / duration);
+      if (progress === 1) finish();
+      else {
+        show(drawnSoFar(route, Math.floor(easeInOut(progress) * total)));
+        frame = requestAnimationFrame(draw);
+      }
+    };
+    const start = () => { frame = requestAnimationFrame(draw); };
+    if (map.isMoving()) map.once("moveend", start);
+    else start();
+    return () => { cancelAnimationFrame(frame); map.off("moveend", start); map.off("idle", finish); };
+  }, [route]);
 
   useEffect(() => {
     if (!isLoaded || !dayData) return;
@@ -184,21 +193,14 @@ export default function DayMinimap({
       const lats = points.map(p => p.lat);
       mapRef.current.fitBounds(
         [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
-        { padding: 60, duration: 1500 }
+        // Quick enough that the route can start drawing soon; no flight at all with reduced motion
+        { padding: 60, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900 }
       );
     }
   }, [points]);
 
-  const animatedLineFeature = useMemo(() => {
-  if (animatedCoords.length === 0) return null;
-  return {
-    type: 'Feature',
-    geometry: { 
-      type: 'MultiLineString', 
-      coordinates: animatedCoords 
-    }
-  };
-}, [animatedCoords]);
+  // Starts empty; the drawing effect above fills it in
+  const emptyLine = useMemo(() => route && { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: [] } }, [route]);
 
   if (!isLoaded) return <div className="w-full h-full bg-stone-100 rounded-2xl animate-pulse" />;
 
@@ -221,12 +223,12 @@ export default function DayMinimap({
         projection={{ name: 'globe' }}
         interactive={true}
       >
-        {animatedLineFeature && (
+        {emptyLine && (
           <Source 
             id="route-source" 
             key={`route-${date}`} // This forces a fresh source when you change days
             type="geojson" 
-            data={animatedLineFeature as any}
+            data={emptyLine as any}
           >
             <Layer 
               id="route-line"

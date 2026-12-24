@@ -5,6 +5,7 @@ import { joinBoxes, locateArea, sameStay, segmentForHotel, stayDates, usableSegm
 import { formatDay } from "../../helpers/tripDates";
 import { HotelData, HotelDialogProps, TripSegment } from "../../types";
 import PlaceInput from "../shared/PlaceInput";
+import Modal from "../shared/Modal";
 
 const shortDay = (date: string) => formatDay(date, { day: "numeric", month: "short" });
 
@@ -86,8 +87,8 @@ export default function HotelDialog({ onClose, onAdd, initialData, defaultDate, 
     onAdd({ ...formData, checkOut: formData.checkOut || formData.checkIn });
   };
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+    <Modal onClose={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-8 max-h-[90vh] overflow-y-auto">
         <h3 className="text-2xl font-serif text-stone-900 mb-6">
           {initialData ? "Edit Accommodation" : "Add Accommodation"}
         </h3>
@@ -248,6 +249,6 @@ export default function HotelDialog({ onClose, onAdd, initialData, defaultDate, 
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

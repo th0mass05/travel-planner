@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CameraIcon } from "@phosphor-icons/react";
 import { PhotoData, PhotoDialogProps } from "../../types"; 
+import Modal from "../shared/Modal";
+import BusyLabel from "../shared/BusyLabel";
 
 export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
   const [formData, setFormData] = useState<PhotoData>({
@@ -32,8 +34,8 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <div role="dialog" aria-modal="true" aria-labelledby="photo-dialog-title" className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-6 sm:p-8 text-stone-900 animate-in zoom-in-95 duration-200">
+    <Modal onClose={onClose} labelledBy="photo-dialog-title">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto p-6 sm:p-8 text-stone-900">
         <div className="mb-6">
           <div className="flex items-center gap-2 text-rose-500 mb-2"><CameraIcon size={18} /><span className="text-xs font-bold uppercase tracking-widest">Photo Gallery</span></div>
           <h3 id="photo-dialog-title" className="text-2xl font-serif">Add Photo</h3>
@@ -109,7 +111,7 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
               disabled={isUploading || !selectedFile}
               className="flex-1 px-6 py-3 bg-stone-900 text-white font-bold rounded-lg hover:bg-stone-800 transition-colors shadow-lg disabled:opacity-50"
             >
-              {isUploading ? "Uploading..." : "Save Memory"}
+              <BusyLabel busy={isUploading} busyText="Uploading…">Save Memory</BusyLabel>
             </button>
             <button
               onClick={onClose}
@@ -121,6 +123,6 @@ export default function PhotoDialog({ onClose, onAdd }: PhotoDialogProps) {
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

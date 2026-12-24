@@ -6,10 +6,13 @@ import { formatDay, getDatesInRange, localToday } from "../../helpers/tripDates"
 import type { ItineraryDay, JournalDoc, JournalPatch, ScrapbookTabProps, StoredPlace, StoredTransport } from "../../types";
 import ConfirmDialog from "../dialogs/ConfirmDialog";
 import JournalPage from "../shared/JournalPage";
+import useFirstLoad from "../../hooks/useFirstLoad";
+import TabLoading from "../shared/TabLoading";
 
 const ARROW = "rounded-full border border-stone-200 bg-white p-2.5 text-stone-600 transition-colors hover:border-stone-900 hover:text-stone-900 disabled:opacity-30 disabled:hover:border-stone-200";
 
 export default function ScrapbookTab({ trip }: ScrapbookTabProps) {
+  const { loaded, done: markLoaded } = useFirstLoad(["journal"]);
   const dates = getDatesInRange(trip.startDate, trip.endDate);
   const [date, setDate] = useState(() => {
     const today = localToday();
@@ -30,10 +33,10 @@ export default function ScrapbookTab({ trip }: ScrapbookTabProps) {
       storage.subscribeToList(`place:${trip.id}:`, setPlaces),
       storage.subscribeToList(`photo:${trip.id}:`, setAlbum),
       storage.subscribeToList(`transport:${trip.id}:`, setTransports),
-      storage.subscribeToList(`journal:${trip.id}:date:`, (docs: JournalDoc[]) => setJournals(Object.fromEntries(docs.map(doc => [doc.date, doc])))),
+      storage.subscribeToList(`journal:${trip.id}:date:`, (docs: JournalDoc[]) => { setJournals(Object.fromEntries(docs.map(doc => [doc.date, doc]))); markLoaded("journal"); }),
     ];
     return () => unsubscribers.forEach(unsubscribe => unsubscribe());
-  }, [trip.id]);
+  }, [trip.id, markLoaded]);
 
   const index = dates.indexOf(date);
   const items = days?.find(day => day.date === date)?.items || [];
@@ -57,8 +60,10 @@ export default function ScrapbookTab({ trip }: ScrapbookTabProps) {
     save(storage.set(key, tidied));
   };
 
+  if (!loaded) return <TabLoading variant="page" />;
+
   return (
-    <div className="space-y-6">
+    <div className="loaded-in space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-3xl font-serif text-stone-900">Travel Journal</h2>
